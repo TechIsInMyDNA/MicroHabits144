@@ -86,6 +86,66 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slatewarm-50 text-slatewarm-900 selection:bg-brand-200 selection:text-brand-900">
 
+    <!-- ========================================================== -->
+    <!-- MASTER PASSWORD VAULT GATE (AES-256-GCM ZERO-KNOWLEDGE)    -->
+    <!-- ========================================================== -->
+    <div id="vaultGateScreen" class="fixed inset-0 z-50 bg-slatewarm-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-xl border border-slatewarm-200 space-y-5 animate-pop">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-sm shadow-brand-500/20 shrink-0">
+                    <i data-lucide="shield-lock" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        AES-256-GCM Encrypted
+                    </span>
+                    <h2 class="font-display font-bold text-xl text-slatewarm-900 mt-0.5">Micro Habits 144</h2>
+                </div>
+            </div>
+
+            <div id="vaultGateSetupInfo" class="space-y-1.5">
+                <h3 class="font-display font-bold text-base text-slatewarm-900" id="vaultGateTitle">Apna Master Password Set Karein</h3>
+                <p class="text-xs text-slatewarm-500 leading-relaxed" id="vaultGateDesc">
+                    Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Bina is password ke koi bhi aapki habits nahi padh sakta.
+                </p>
+            </div>
+
+            <form id="vaultGateForm" onsubmit="handleVaultUnlockSubmit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slatewarm-600 mb-1">Master Password</label>
+                    <div class="relative">
+                        <input type="password" id="masterPwdInput" required minlength="4" autocomplete="current-password" placeholder="Apna secret master password likhein..."
+                            class="w-full h-11 pl-3.5 pr-10 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        <button type="button" onclick="togglePwdVisibility('masterPwdInput')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slatewarm-400 hover:text-slatewarm-700" title="Show/Hide Password">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="confirmPwdGroup" class="hidden">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slatewarm-600 mb-1">Confirm Master Password</label>
+                    <input type="password" id="confirmMasterPwdInput" autocomplete="new-password" placeholder="Password dobara likhein..."
+                        class="w-full h-11 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                </div>
+
+                <p id="vaultGateError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+
+                <button type="submit" id="vaultUnlockBtn" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 flex items-center justify-center gap-2 transition">
+                    <i data-lucide="unlock" class="w-4 h-4"></i>
+                    <span id="vaultUnlockBtnText">Vault Unlock Karein</span>
+                </button>
+            </form>
+
+            <!-- Optional Cloud Pull before unlock (for fresh device setup) -->
+            <div class="pt-3 border-t border-slatewarm-100 flex items-center justify-between text-[11px] text-slatewarm-500">
+                <span>Naya device hai aur GitHub par data hai?</span>
+                <button type="button" onclick="openSyncModal(true)" class="font-bold text-brand-700 hover:underline">
+                    GitHub Sync Setup
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slatewarm-200">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -94,15 +154,23 @@
                     <i data-lucide="link" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-display font-bold text-lg sm:text-xl leading-tight tracking-tight text-slatewarm-900">
-                        Micro Habits 144
-                    </h1>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-display font-bold text-lg sm:text-xl leading-tight tracking-tight text-slatewarm-900">
+                            Micro Habits 144
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="AES-256-GCM Encrypted">
+                            <i data-lucide="shield-check" class="w-3 h-3"></i> AES-256
+                        </span>
+                    </div>
                     <p class="text-[11px] font-medium text-slatewarm-500">Roz ke chhote kadam, badi jeet</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="openSyncModal()" id="syncHeaderBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-700 transition border border-slatewarm-200" title="Auto-Sync & Backup">
+                <button onclick="lockVaultNow()" class="p-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatewarm-100 hover:bg-amber-50 text-slatewarm-700 hover:text-amber-700 transition border border-slatewarm-200" title="Lock Vault">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openSyncModal(false)" id="syncHeaderBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-700 transition border border-slatewarm-200" title="Auto-Sync & Backup">
                     <i data-lucide="cloud" class="w-4 h-4 text-brand-600"></i>
                     <span id="syncHeaderText" class="hidden sm:inline">Auto-Sync</span>
                     <span id="syncDot" class="w-2 h-2 rounded-full bg-slatewarm-400"></span>
@@ -202,7 +270,7 @@
 
     <!-- Footer -->
     <footer class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slatewarm-400">
-        <p>Micro Habits 144 • Offline-first & GitHub Data-Branch Auto-Sync • Data aapke device par surakshit hai</p>
+        <p>Micro Habits 144 • AES-256-GCM Military-Grade Encryption & GitHub Data-Branch Auto-Sync</p>
     </footer>
 
     <!-- ========================================== -->
@@ -284,8 +352,8 @@
                         <i data-lucide="git-branch" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <h3 class="font-display font-bold text-lg text-slatewarm-900">GitHub Data-Branch Auto-Sync</h3>
-                        <p class="text-xs text-slatewarm-500">Alag <code>data</code> branch par automatic save (No Pages redeploy)</p>
+                        <h3 class="font-display font-bold text-lg text-slatewarm-900">GitHub Encrypted Auto-Sync</h3>
+                        <p class="text-xs text-slatewarm-500">AES-256-GCM Encrypted • Alag <code>data</code> branch sync</p>
                     </div>
                 </div>
                 <button onclick="closeSyncModal()" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500">
@@ -293,7 +361,7 @@
                 </button>
             </div>
 
-            <div class="p-5 overflow-y-auto space-y-6">
+            <div class="p-5 overflow-y-auto space-y-5">
                 <!-- Section A: GitHub Repo Data Branch Auto-Sync -->
                 <div class="space-y-3 bg-slatewarm-50 p-4 rounded-2xl border border-slatewarm-200">
                     <div class="flex items-center justify-between">
@@ -304,12 +372,12 @@
                         <span id="syncStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slatewarm-200 text-slatewarm-600">Local Only</span>
                     </div>
                     <p class="text-xs text-slatewarm-600 leading-relaxed">
-                        Aapka data seedha aapki GitHub repository ki <strong><code>data</code> branch</strong> mein save hoga—isliye <code>main</code> branch par hosted GitHub Pages baar-baar redeploy nahi hoga. Har tick par apne aap sync hoga.
+                        Aapka encrypted vault seedha GitHub repository ki <strong><code>data</code> branch</strong> mein save hota hai—isliye <code>main</code> branch par hosted Pages baar-baar redeploy nahi hoga. Public repo par bhi koi aapka data nahi padh sakta.
                     </p>
 
                     <div class="space-y-2.5 pt-1">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slatewarm-700 mb-1">GitHub Personal Access Token (<code>repo</code> scope)</label>
+                            <label class="block text-[11px] font-semibold text-slatewarm-700 mb-1">GitHub Personal Access Token (<code>repo</code> / <code>public_repo</code>)</label>
                             <input type="password" id="ghTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full h-10 px-3 bg-white border border-slatewarm-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -339,16 +407,33 @@
                     </div>
                 </div>
 
-                <!-- Section B: Instant Offline JSON Backup -->
+                <!-- Section B: Change Master Password -->
+                <div id="changePwdSection" class="space-y-2.5 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200/80">
+                    <h4 class="text-sm font-bold text-slatewarm-900 flex items-center gap-1.5">
+                        <i data-lucide="key-round" class="w-4 h-4 text-emerald-700"></i>
+                        Master Password Badlein (Re-Encrypt Vault)
+                    </h4>
+                    <p class="text-xs text-slatewarm-600">
+                        Naya password set karne par aapka poora data naye AES-256 key se re-encrypt hokar sync ho jayega.
+                    </p>
+                    <div class="flex gap-2">
+                        <input type="password" id="newMasterPwdInput" placeholder="Naya Master Password (min 4 chars)" class="flex-1 h-10 px-3 bg-white border border-slatewarm-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <button type="button" onclick="changeMasterPassword()" class="px-3.5 h-10 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shrink-0 transition">
+                            Update
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section C: Instant Offline Encrypted JSON Backup -->
                 <div class="space-y-3">
-                    <h4 class="text-sm font-bold text-slatewarm-900">Offline File Backup (.JSON)</h4>
+                    <h4 class="text-sm font-bold text-slatewarm-900">Encrypted File Backup (.JSON)</h4>
                     <p class="text-xs text-slatewarm-500">
-                        Bina internet ke apna saara progress, ₹1 savings record aur chains ek file mein download karein ya restore karein.
+                        Backup file bhi AES-256-GCM encrypted save hoti hai—bina Master Password ke koi open nahi kar sakta.
                     </p>
                     <div class="grid grid-cols-2 gap-2.5">
                         <button type="button" onclick="exportJSON()" class="py-2.5 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="download" class="w-4 h-4"></i>
-                            Download Backup
+                            Download Encrypted
                         </button>
                         <label class="py-2.5 px-3 rounded-xl bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-800 border border-slatewarm-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
                             <i data-lucide="upload" class="w-4 h-4"></i>
@@ -392,6 +477,101 @@
 
     <!-- JavaScript Application Logic -->
     <script>
+        // ==========================================
+        // 0. MILITARY-GRADE CRYPTO ENGINE (AES-256-GCM + PBKDF2 600,000)
+        // ==========================================
+        const PBKDF2_ITERATIONS = 600000;
+        let activeMasterPassword = null; // Kept ONLY in RAM while unlocked
+        let isVaultUnlocked = false;
+        let openedSyncFromGate = false;
+
+        function bufToB64(buf) {
+            const bytes = new Uint8Array(buf);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin);
+        }
+
+        function b64ToBuf(b64) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes;
+        }
+
+        async function deriveAesKey(password, saltBytes, iterations = PBKDF2_ITERATIONS) {
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey(
+                'raw',
+                enc.encode(password),
+                { name: 'PBKDF2' },
+                false,
+                ['deriveKey']
+            );
+            return crypto.subtle.deriveKey(
+                {
+                    name: 'PBKDF2',
+                    salt: saltBytes,
+                    iterations: iterations,
+                    hash: 'SHA-256'
+                },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        }
+
+        async function encryptPayload(plainObject, password) {
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const key = await deriveAesKey(password, salt, PBKDF2_ITERATIONS);
+            const encoded = new TextEncoder().encode(JSON.stringify(plainObject));
+            const cipherBuf = await crypto.subtle.encrypt(
+                { name: 'AES-GCM', iv: iv },
+                key,
+                encoded
+            );
+            return {
+                encrypted: true,
+                cipher: 'AES-256-GCM',
+                kdf: 'PBKDF2-SHA256',
+                iterations: PBKDF2_ITERATIONS,
+                salt: bufToB64(salt),
+                iv: bufToB64(iv),
+                ciphertext: bufToB64(cipherBuf),
+                lastUpdated: plainObject.lastUpdated || new Date().toISOString()
+            };
+        }
+
+        async function decryptPayload(envelope, password) {
+            if (!envelope || !envelope.encrypted) {
+                return envelope; // Legacy unencrypted object
+            }
+            const salt = b64ToBuf(envelope.salt);
+            const iv = b64ToBuf(envelope.iv);
+            const cipherBytes = b64ToBuf(envelope.ciphertext);
+            const iterations = envelope.iterations || PBKDF2_ITERATIONS;
+            const key = await deriveAesKey(password, salt, iterations);
+
+            const plainBuf = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: iv },
+                key,
+                cipherBytes
+            );
+            const jsonStr = new TextDecoder().decode(plainBuf);
+            return JSON.parse(jsonStr);
+        }
+
+        function isEncryptedEnvelope(obj) {
+            return Boolean(obj && obj.encrypted === true && obj.ciphertext && obj.iv && obj.salt);
+        }
+
+        function togglePwdVisibility(inputId) {
+            const inp = document.getElementById(inputId);
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
         // ==========================================
         // 1. STATE & DEFAULT DATA
         // ==========================================
@@ -448,7 +628,7 @@
             lastUpdated: new Date().toISOString()
         };
 
-        let appData = loadAppData();
+        let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
         let syncConfig = loadSyncConfig();
         let autoPushTimer = null;
         let isSyncingNow = false;
@@ -467,36 +647,143 @@
             return '';
         }
 
-        function loadAppData() {
+        function getRawStoredVault() {
             try {
                 let raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
-                    // Migrate from legacy key if available
-                    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-                    if (legacyRaw) {
-                        raw = legacyRaw;
-                        localStorage.setItem(STORAGE_KEY, raw);
-                    }
+                    raw = localStorage.getItem(LEGACY_STORAGE_KEY);
                 }
-                if (!raw) {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
-                    return JSON.parse(JSON.stringify(DEFAULT_DATA));
-                }
-                const parsed = JSON.parse(raw);
-                if (!parsed.habits || !parsed.logs) return JSON.parse(JSON.stringify(DEFAULT_DATA));
-                if (!parsed.savedRupees) parsed.savedRupees = {};
-                return parsed;
+                return raw ? JSON.parse(raw) : null;
             } catch (e) {
-                console.error('Failed to load data:', e);
-                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+                return null;
             }
         }
 
-        function saveAppData(triggerCloudSync = true) {
+        function initVaultGateUI() {
+            const stored = getRawStoredVault();
+            const hasEncryptedVault = isEncryptedEnvelope(stored);
+            const titleEl = document.getElementById('vaultGateTitle');
+            const descEl = document.getElementById('vaultGateDesc');
+            const confirmGroup = document.getElementById('confirmPwdGroup');
+            const btnText = document.getElementById('vaultUnlockBtnText');
+
+            if (hasEncryptedVault) {
+                titleEl.textContent = 'Encrypted Vault Unlock Karein';
+                descEl.innerHTML = 'Aapka data <strong>AES-256-GCM</strong> se locked hai. Apna Master Password daal kar habits unlock karein.';
+                confirmGroup.classList.add('hidden');
+                document.getElementById('confirmMasterPwdInput').required = false;
+                btnText.textContent = 'Vault Unlock Karein';
+            } else {
+                titleEl.textContent = 'Apna Master Password Set Karein';
+                descEl.innerHTML = 'Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Bina is password ke koi bhi aapki habits nahi padh sakta.';
+                confirmGroup.classList.remove('hidden');
+                document.getElementById('confirmMasterPwdInput').required = true;
+                btnText.textContent = 'Encrypted Vault Banayein';
+            }
+            lucide.createIcons();
+        }
+
+        async function handleVaultUnlockSubmit(e) {
+            e.preventDefault();
+            const pwd = document.getElementById('masterPwdInput').value;
+            const confirmPwd = document.getElementById('confirmMasterPwdInput').value;
+            const errorEl = document.getElementById('vaultGateError');
+            const btn = document.getElementById('vaultUnlockBtn');
+            const btnText = document.getElementById('vaultUnlockBtnText');
+
+            errorEl.classList.add('hidden');
+
+            const stored = getRawStoredVault();
+            const hasEncryptedVault = isEncryptedEnvelope(stored);
+
+            if (!hasEncryptedVault) {
+                if (pwd.length < 4) {
+                    errorEl.textContent = 'Kam se kam 4 characters ka Master Password rakhein.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                if (pwd !== confirmPwd) {
+                    errorEl.textContent = 'Dono passwords match nahi kar rahe! Dobara check karein.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+            }
+
+            const origText = btnText.textContent;
+            btn.disabled = true;
+            btnText.textContent = 'Deriving AES-256 Key...';
+
+            // Small yield so UI updates before 600k PBKDF2 runs
+            await new Promise(r => setTimeout(r, 30));
+
+            try {
+                if (hasEncryptedVault) {
+                    const decrypted = await decryptPayload(stored, pwd);
+                    if (!decrypted || !Array.isArray(decrypted.habits)) {
+                        throw new Error('Invalid vault structure');
+                    }
+                    if (!decrypted.savedRupees) decrypted.savedRupees = {};
+                    appData = decrypted;
+                    activeMasterPassword = pwd;
+                } else {
+                    // First-time setup OR migrating legacy plain data to encrypted vault
+                    if (stored && Array.isArray(stored.habits) && stored.logs) {
+                        if (!stored.savedRupees) stored.savedRupees = {};
+                        appData = stored;
+                    } else {
+                        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    }
+                    activeMasterPassword = pwd;
+                    await saveAppData(true);
+                }
+
+                isVaultUnlocked = true;
+                document.getElementById('masterPwdInput').value = '';
+                document.getElementById('confirmMasterPwdInput').value = '';
+                document.getElementById('vaultGateScreen').classList.add('hidden');
+
+                renderAll();
+                showToast('AES-256 Vault Unlocked!', '🔐');
+                autoPullFromDataBranch(true);
+            } catch (err) {
+                console.error('Unlock failed:', err);
+                errorEl.textContent = 'Galat Master Password! Decryption fail ho gaya.';
+                errorEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = origText;
+            }
+        }
+
+        function lockVaultNow() {
+            activeMasterPassword = null;
+            isVaultUnlocked = false;
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            document.getElementById('habitsContainer').innerHTML = '';
+            initVaultGateUI();
+            document.getElementById('vaultGateScreen').classList.remove('hidden');
+            showToast('Vault Lock kar diya gaya 🔒', '🛡️');
+        }
+
+        async function changeMasterPassword() {
+            const newPwd = document.getElementById('newMasterPwdInput').value;
+            if (!newPwd || newPwd.length < 4) {
+                showToast('Kam se kam 4 characters ka naya password daalein!', '⚠️');
+                return;
+            }
+            activeMasterPassword = newPwd;
+            document.getElementById('newMasterPwdInput').value = '';
+            await saveAppData(true);
+            showToast('Master Password badal gaya aur vault re-encrypt ho gaya!', '🔐');
+        }
+
+        async function saveAppData(triggerCloudSync = true) {
+            if (!activeMasterPassword) return;
             appData.lastUpdated = new Date().toISOString();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            const encryptedEnvelope = await encryptPayload(appData, activeMasterPassword);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(encryptedEnvelope));
             if (triggerCloudSync) {
-                scheduleAutoPush();
+                scheduleAutoPush(encryptedEnvelope);
             }
         }
 
@@ -884,7 +1171,7 @@
             document.getElementById('overallProgressBar').style.width = `${pct}%`;
         }
 
-        function toggleMicroStep(habitId, stepId) {
+        async function toggleMicroStep(habitId, stepId) {
             if (!appData.logs[selectedDate]) {
                 appData.logs[selectedDate] = {};
             }
@@ -908,8 +1195,8 @@
                 arr.push(stepId);
             }
 
-            saveAppData();
             renderAll();
+            await saveAppData(true);
 
             // Celebrate when a full macro habit chain is completed
             if (habit && !wasCompleteBefore && isHabitCompleteOnDate(habit, selectedDate)) {
@@ -919,7 +1206,7 @@
             }
         }
 
-        function toggleRupeeSaved(habitId, stepId) {
+        async function toggleRupeeSaved(habitId, stepId) {
             if (!appData.savedRupees) appData.savedRupees = {};
             if (!appData.savedRupees[selectedDate]) appData.savedRupees[selectedDate] = {};
             if (!appData.savedRupees[selectedDate][habitId]) appData.savedRupees[selectedDate][habitId] = [];
@@ -933,8 +1220,8 @@
                 showToast('₹1 Gullak mein save mark ho gaya!', '💰');
             }
 
-            saveAppData();
             renderAll();
+            await saveAppData(true);
         }
 
         // ==========================================
@@ -1019,7 +1306,7 @@
             });
         }
 
-        function saveHabitForm(e) {
+        async function saveHabitForm(e) {
             e.preventDefault();
             const editId = document.getElementById('editHabitId').value;
             const title = document.getElementById('habitTitleInput').value.trim();
@@ -1060,9 +1347,9 @@
                 showToast('Nayi habit chain jud gayi!', '🎉');
             }
 
-            saveAppData();
             closeHabitModal();
             renderAll();
+            await saveAppData(true);
         }
 
         // Delete confirmation flow
@@ -1070,11 +1357,11 @@
         function askDeleteHabit(habitId) {
             habitToDeleteId = habitId;
             document.getElementById('confirmModal').classList.remove('hidden');
-            document.getElementById('confirmActionBtn').onclick = () => {
+            document.getElementById('confirmActionBtn').onclick = async () => {
                 if (habitToDeleteId) {
                     appData.habits = appData.habits.filter(h => h.id !== habitToDeleteId);
-                    saveAppData();
                     renderAll();
+                    await saveAppData(true);
                     showToast('Aadat delete kar di gayi.', '🗑️');
                 }
                 closeConfirmModal();
@@ -1089,10 +1376,12 @@
         // ==========================================
         // 6. GITHUB DATA-BRANCH AUTO-SYNC & BACKUP
         // ==========================================
-        function openSyncModal() {
+        function openSyncModal(fromGate = false) {
+            openedSyncFromGate = fromGate;
             document.getElementById('ghTokenInput').value = syncConfig.token || '';
             document.getElementById('ghRepoInput').value = syncConfig.repo || detectDefaultRepoFromUrl();
             document.getElementById('ghBranchInput').value = syncConfig.branch || 'data';
+            document.getElementById('changePwdSection').classList.toggle('hidden', !isVaultUnlocked);
             updateSyncStatusUI();
             document.getElementById('syncModal').classList.remove('hidden');
             lucide.createIcons();
@@ -1203,7 +1492,7 @@
             throw new Error(`Branch check error: ${branchRes.status}`);
         }
 
-        // Auto-Pull latest data from `data` branch if remote is newer
+        // Auto-Pull latest encrypted data from `data` branch
         async function autoPullFromDataBranch(silent = true) {
             if (!syncConfig.token || !syncConfig.repo || !syncConfig.branch) return;
             if (isSyncingNow || !navigator.onLine) return;
@@ -1225,28 +1514,48 @@
                 });
 
                 if (res.status === 404) {
-                    // File does not exist yet on data branch -> push current local data
+                    // File does not exist yet on data branch -> push current local encrypted data if unlocked
                     isSyncingNow = false;
-                    await autoPushToDataBranch(silent);
+                    if (isVaultUnlocked) {
+                        await autoPushToDataBranch(silent);
+                    }
                     return;
                 }
 
                 if (!res.ok) throw new Error(`Fetch error: ${res.status}`);
 
                 const fileData = await res.json();
-                const remoteJson = JSON.parse(base64ToUtf8(fileData.content));
+                const remoteEnvelope = JSON.parse(base64ToUtf8(fileData.content));
 
-                if (remoteJson && remoteJson.habits && remoteJson.logs) {
+                // If vault is locked (e.g., fresh device), store encrypted envelope locally so user can unlock it!
+                if (!isVaultUnlocked) {
+                    if (isEncryptedEnvelope(remoteEnvelope)) {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteEnvelope));
+                        initVaultGateUI();
+                        syncConfig.lastSync = new Date().toISOString();
+                        syncState = 'synced';
+                        saveSyncConfig();
+                        if (!silent) showToast('Encrypted vault GitHub se aa gaya! Ab Master Password se unlock karein 🔐', '☁️');
+                    }
+                    return;
+                }
+
+                // Vault is unlocked -> decrypt remote and compare timestamps
+                const remoteDecrypted = isEncryptedEnvelope(remoteEnvelope)
+                    ? await decryptPayload(remoteEnvelope, activeMasterPassword)
+                    : remoteEnvelope;
+
+                if (remoteDecrypted && remoteDecrypted.habits && remoteDecrypted.logs) {
                     const localTime = new Date(appData.lastUpdated || 0).getTime();
-                    const remoteTime = new Date(remoteJson.lastUpdated || 0).getTime();
+                    const remoteTime = new Date(remoteDecrypted.lastUpdated || 0).getTime();
 
                     if (remoteTime > localTime) {
-                        if (!remoteJson.savedRupees) remoteJson.savedRupees = {};
-                        appData = remoteJson;
-                        saveAppData(false); // Save locally without re-triggering push
+                        if (!remoteDecrypted.savedRupees) remoteDecrypted.savedRupees = {};
+                        appData = remoteDecrypted;
+                        await saveAppData(false); // Re-encrypt & save locally without re-triggering push
                         renderAll();
-                        if (!silent) showToast(`"${branch}" branch se latest data sync ho gaya!`, '☁️');
-                    } else if (localTime > remoteTime) {
+                        if (!silent) showToast(`"${branch}" branch se latest encrypted data sync ho gaya!`, '☁️');
+                    } else if (localTime > remoteTime || !isEncryptedEnvelope(remoteEnvelope)) {
                         isSyncingNow = false;
                         await autoPushToDataBranch(silent);
                         return;
@@ -1260,23 +1569,24 @@
                 console.error('Auto-pull error:', err);
                 syncState = 'error';
                 updateSyncStatusUI();
-                if (!silent) showToast('Sync fail hua! Token, Repo aur permissions check karein.', '❌');
+                if (!silent) showToast('Sync ya Decryption fail hua! Token/Password check karein.', '❌');
             } finally {
                 isSyncingNow = false;
                 updateSyncStatusUI();
             }
         }
 
-        // Auto-Push local changes to `data` branch
-        async function autoPushToDataBranch(silent = true) {
+        // Auto-Push encrypted envelope to `data` branch
+        async function autoPushToDataBranch(silent = true, preEncryptedEnvelope = null) {
             if (!syncConfig.token || !syncConfig.repo || !syncConfig.branch) return;
+            if (!isVaultUnlocked || !activeMasterPassword) return;
             if (!navigator.onLine) {
                 syncState = 'error';
                 updateSyncStatusUI();
                 return;
             }
             if (isSyncingNow) {
-                scheduleAutoPush();
+                scheduleAutoPush(preEncryptedEnvelope);
                 return;
             }
 
@@ -1307,9 +1617,11 @@
                     existingSha = existingFile.sha;
                 }
 
+                const envelopeToUpload = preEncryptedEnvelope || await encryptPayload(appData, activeMasterPassword);
+
                 const bodyPayload = {
-                    message: `Auto-sync Micro Habits 144 (${new Date().toISOString()})`,
-                    content: utf8ToBase64(JSON.stringify(appData, null, 2)),
+                    message: `Encrypted auto-sync Micro Habits 144 (${new Date().toISOString()})`,
+                    content: utf8ToBase64(JSON.stringify(envelopeToUpload, null, 2)),
                     branch: branch
                 };
                 if (existingSha) bodyPayload.sha = existingSha;
@@ -1325,7 +1637,7 @@
                 syncConfig.lastSync = new Date().toISOString();
                 syncState = 'synced';
                 saveSyncConfig();
-                if (!silent) showToast(`"${branch}" branch par auto-sync shuru ho gaya!`, '☁️');
+                if (!silent) showToast(`"${branch}" branch par encrypted auto-sync shuru ho gaya!`, '🔐');
             } catch (err) {
                 console.error('Auto-push error:', err);
                 syncState = 'error';
@@ -1337,11 +1649,11 @@
             }
         }
 
-        function scheduleAutoPush() {
+        function scheduleAutoPush(preEncryptedEnvelope = null) {
             if (!syncConfig.token || !syncConfig.repo || !syncConfig.branch) return;
             clearTimeout(autoPushTimer);
             autoPushTimer = setTimeout(() => {
-                autoPushToDataBranch(true);
+                autoPushToDataBranch(true, preEncryptedEnvelope);
             }, 900);
         }
 
@@ -1381,19 +1693,21 @@
             showToast('GitHub Auto-Sync disconnect kar diya gaya.', '🔌');
         }
 
-        // Offline JSON Export & Import
-        function exportJSON() {
-            const dataStr = JSON.stringify(appData, null, 2);
+        // Offline Encrypted JSON Export & Import
+        async function exportJSON() {
+            if (!activeMasterPassword) return;
+            const envelope = await encryptPayload(appData, activeMasterPassword);
+            const dataStr = JSON.stringify(envelope, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `micro-habits-144-backup-${TODAY_STR}.json`;
+            a.download = `micro-habits-144-encrypted-${TODAY_STR}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('Backup file download ho gayi!', '📥');
+            showToast('AES-256 Encrypted backup download ho gayi!', '🔐');
         }
 
         function importJSON(event) {
@@ -1401,20 +1715,39 @@
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
-                        throw new Error('Invalid JSON structure');
+
+                    if (isEncryptedEnvelope(parsed)) {
+                        if (!isVaultUnlocked) {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+                            initVaultGateUI();
+                            closeSyncModal();
+                            showToast('Encrypted backup load ho gaya! Ab Master Password se unlock karein.', '🔐');
+                            return;
+                        }
+                        const decrypted = await decryptPayload(parsed, activeMasterPassword);
+                        if (!Array.isArray(decrypted.habits) || typeof decrypted.logs !== 'object') {
+                            throw new Error('Invalid decrypted data');
+                        }
+                        if (!decrypted.savedRupees) decrypted.savedRupees = {};
+                        appData = decrypted;
+                    } else {
+                        // Legacy plain JSON backup restore
+                        if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
+                            throw new Error('Invalid JSON structure');
+                        }
+                        if (!parsed.savedRupees) parsed.savedRupees = {};
+                        appData = parsed;
                     }
-                    if (!parsed.savedRupees) parsed.savedRupees = {};
-                    appData = parsed;
-                    saveAppData(true);
+
+                    await saveAppData(true);
                     renderAll();
                     closeSyncModal();
-                    showToast('Backup successfully restore ho gaya!', '🎉');
+                    showToast('Backup decrypt & restore ho gaya!', '🎉');
                 } catch (err) {
-                    showToast('Galat JSON file! Sahi backup file chunein.', '❌');
+                    showToast('Restore fail! Galat file ya Master Password match nahi hua.', '❌');
                 }
             };
             reader.readAsText(file);
@@ -1453,19 +1786,28 @@
         }
 
         function renderAll() {
+            if (!isVaultUnlocked) return;
             renderDateControls();
             renderHabits();
             updateSyncStatusUI();
         }
 
         // Background auto-pull on page load, tab focus, and network reconnect
-        window.addEventListener('focus', () => autoPullFromDataBranch(true));
-        window.addEventListener('online', () => autoPullFromDataBranch(true));
+        window.addEventListener('focus', () => {
+            if (isVaultUnlocked) autoPullFromDataBranch(true);
+        });
+        window.addEventListener('online', () => {
+            if (isVaultUnlocked) autoPullFromDataBranch(true);
+        });
 
         window.onload = function() {
-            renderAll();
+            initVaultGateUI();
+            updateSyncStatusUI();
             lucide.createIcons();
-            autoPullFromDataBranch(true);
+            setTimeout(() => {
+                const pwdInp = document.getElementById('masterPwdInput');
+                if (pwdInp) pwdInp.focus();
+            }, 100);
         };
     </script>
 </body>
