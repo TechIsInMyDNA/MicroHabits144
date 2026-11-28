@@ -1,12 +1,10 @@
 {
-  "habits": [],
-  "logs": {
-    "2026-11-29": {
-      "habit_1": [
-        "s1_1"
-      ]
-    }
-  },
-  "savedRupees": {},
-  "lastUpdated": "2026-11-28T19:07:19.997Z"
+  "encrypted": true,
+  "cipher": "AES-256-GCM",
+  "kdf": "PBKDF2-SHA256",
+  "iterations": 600000,
+  "salt": "+pAY2WoZu/WJd/jrjgfi5Q==",
+  "iv": "E/gnCerxtfTOOkmq",
+  "ciphertext": "bQSVajyL3oo3gOq1PUdBaotqB+0LJjPiv1jEbX+W0GcAbk7KPQXAR4QQc/EUv/ivzX3lLADSfu33RT4E2Dqen4I0Q7Rjk88yEY3mgwaBdtu/rsJ5UYng0YGUZe/fql0HaF+GGcElsE+k5qyKsitIj1m7bpagfSCzPUp0bqrXXKnSCg==",
+  "lastUpdated": "2026-11-28T19:16:31.984Z"
 }
