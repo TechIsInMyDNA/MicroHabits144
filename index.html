@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Micro Habits 144 — Micro Habits Chain Tracker</title>
+    <title>Micro Habits 144 — Micro Habits Chain Tracker & Spiritual Diary</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -106,7 +106,7 @@
             <div id="vaultGateSetupInfo" class="space-y-1.5">
                 <h3 class="font-display font-bold text-base text-slatewarm-900" id="vaultGateTitle">Apna Master Password Set Karein</h3>
                 <p class="text-xs text-slatewarm-500 leading-relaxed" id="vaultGateDesc">
-                    Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Bina is password ke koi bhi aapki habits nahi padh sakta.
+                    Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Bina is password ke koi bhi aapki habits ya spiritual diary nahi padh sakta.
                 </p>
             </div>
 
@@ -175,18 +175,37 @@
                     <span id="syncHeaderText" class="hidden sm:inline">Auto-Sync</span>
                     <span id="syncDot" class="w-2 h-2 rounded-full bg-slatewarm-400"></span>
                 </button>
-                <button onclick="openHabitModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-600/20 transition">
+                <button onclick="openHabitModal()" id="headerAddHabitBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-600/20 transition">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Nayi Aadat</span>
+                </button>
+                <button onclick="openSpiritualQuestionModal()" id="headerManageQuestionsBtn" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20 transition">
+                    <i data-lucide="list-plus" class="w-4 h-4"></i>
+                    <span>Questions</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Container -->
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-        <!-- Date Strip & Daily Overview Card -->
+        <!-- Section Switcher Tabs (Habit Chains vs Spiritual Diary) -->
+        <div class="bg-white p-1.5 rounded-2xl border border-slatewarm-200 shadow-2xs grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="switchActiveTab('habits')" id="tabBtnHabits"
+                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition">
+                <i data-lucide="link" class="w-4 h-4"></i>
+                <span>Habit Chains & ₹1</span>
+            </button>
+            <button type="button" onclick="switchActiveTab('spiritual')" id="tabBtnSpiritual"
+                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition">
+                <i data-lucide="book-open-check" class="w-4 h-4 text-indigo-600"></i>
+                <span>Spiritual Diary</span>
+                <span id="spiritualTabBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0/27</span>
+            </button>
+        </div>
+
+        <!-- Shared Date Strip & Daily Overview Card -->
         <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
                 <div>
@@ -211,59 +230,162 @@
                 <!-- Populated by JS -->
             </div>
 
-            <!-- Overall Progress Bar -->
-            <div class="pt-1">
-                <div class="flex justify-between items-center text-xs font-medium mb-1.5">
-                    <span class="text-slatewarm-600" id="progressSummaryText">0 / 0 Macro Habits Poori Hui</span>
-                    <span class="font-bold text-brand-700" id="progressPercentText">0%</span>
+            <!-- HABITS OVERVIEW SUB-BAR (Visible in Habits Tab) -->
+            <div id="habitsOverviewBlock" class="space-y-4">
+                <!-- Overall Progress Bar -->
+                <div class="pt-1">
+                    <div class="flex justify-between items-center text-xs font-medium mb-1.5">
+                        <span class="text-slatewarm-600" id="progressSummaryText">0 / 0 Macro Habits Poori Hui</span>
+                        <span class="font-bold text-brand-700" id="progressPercentText">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
+                        <div id="overallProgressBar" class="h-full bg-gradient-to-r from-brand-500 to-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- ₹1 Micro-Habit Savings Reward Summary Bar -->
+                <div class="pt-2 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center font-display font-extrabold text-sm shrink-0">
+                            ₹1
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slatewarm-800">Micro-Habit Savings Gullak</p>
+                            <p class="text-[11px] text-slatewarm-500">Har micro habit poori = ₹1 reward</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="px-2.5 py-1.5 rounded-xl bg-brand-50 border border-brand-200/80 text-right">
+                            <span class="block text-[10px] font-semibold text-brand-700 uppercase">Saved</span>
+                            <span class="font-display font-extrabold text-xs sm:text-sm text-brand-800" id="totalSavedRupees">₹0</span>
+                        </div>
+                        <div class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-right">
+                            <span class="block text-[10px] font-semibold text-amber-700 uppercase">Save Karna Baaki</span>
+                            <span class="font-display font-extrabold text-xs sm:text-sm text-amber-800" id="pendingSaveRupees">₹0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPIRITUAL OVERVIEW & EVALUATION SUB-BAR (Visible in Spiritual Diary Tab) -->
+            <div id="spiritualOverviewBlock" class="hidden space-y-3 pt-1">
+                <div class="flex justify-between items-center text-xs font-medium">
+                    <span class="text-slatewarm-600" id="spiritualProgressText">0 / 27 Questions Answered</span>
+                    <span class="font-bold text-indigo-700" id="spiritualScorePercent">Self-Eval: 0%</span>
                 </div>
                 <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
-                    <div id="overallProgressBar" class="h-full bg-gradient-to-r from-brand-500 to-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div id="spiritualProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Spiritual Self-Evaluation Stats Row -->
+                <div class="pt-2 border-t border-slatewarm-100 grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                        <span class="block text-[10px] font-bold uppercase text-indigo-600">Aaj ka Score</span>
+                        <span class="font-display font-extrabold text-sm text-indigo-900" id="statTodayScore">0 / 135</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-purple-50/70 border border-purple-100">
+                        <span class="block text-[10px] font-bold uppercase text-purple-600">7-Day Avg</span>
+                        <span class="font-display font-extrabold text-sm text-purple-900" id="stat7DayAvg">0%</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100">
+                        <span class="block text-[10px] font-bold uppercase text-amber-700">Diary Days</span>
+                        <span class="font-display font-extrabold text-sm text-amber-900" id="statTotalDiaryDays">0</span>
+                    </div>
                 </div>
             </div>
+        </section>
 
-            <!-- ₹1 Micro-Habit Savings Reward Summary Bar -->
-            <div class="pt-2 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center font-display font-extrabold text-sm shrink-0">
-                        ₹1
+        <!-- ========================================== -->
+        <!-- VIEW 1: HABITS CHAIN LIST                  -->
+        <!-- ========================================== -->
+        <div id="habitsViewWrapper" class="space-y-5">
+            <section id="habitsContainer" class="space-y-5">
+                <!-- Habit cards populated dynamically by JS -->
+            </section>
+
+            <!-- Empty State (shown if user deletes all habits) -->
+            <div id="emptyState" class="hidden bg-white rounded-2xl p-8 border border-dashed border-slatewarm-300 text-center space-y-3">
+                <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="sparkles" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slatewarm-900">Koi Aadat Set Nahi Hai</h3>
+                <p class="text-sm text-slatewarm-500 max-w-md mx-auto">
+                    Ek macro aadat chunein (jaise "Fitness" ya "Reading") aur uske andar 2-3 chhoti kadiyan (micro-habits) jodein.
+                </p>
+                <button onclick="openHabitModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Pehli Aadat Banayein
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: SPIRITUAL DIARY & SELF-EVALUATION  -->
+        <!-- ========================================== -->
+        <div id="spiritualViewWrapper" class="hidden space-y-5">
+            <!-- Header Action Bar for Spiritual Questions -->
+            <div class="flex items-center justify-between gap-3 bg-indigo-50/80 border border-indigo-200/80 rounded-2xl px-4 py-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="book-heart" class="w-4 h-4"></i>
                     </div>
                     <div>
-                        <p class="text-xs font-bold text-slatewarm-800">Micro-Habit Savings Gullak</p>
-                        <p class="text-[11px] text-slatewarm-500">Har micro habit poori = ₹1 reward</p>
+                        <h3 class="font-display font-bold text-sm text-indigo-950">Spiritual Diary (Sadhana & Atma-Chintan)</h3>
+                        <p class="text-[11px] text-indigo-700">Answer likhein aur 1–5 rating se khud ko evaluate karein</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div class="px-2.5 py-1.5 rounded-xl bg-brand-50 border border-brand-200/80 text-right">
-                        <span class="block text-[10px] font-semibold text-brand-700 uppercase">Saved</span>
-                        <span class="font-display font-extrabold text-xs sm:text-sm text-brand-800" id="totalSavedRupees">₹0</span>
-                    </div>
-                    <div class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-right">
-                        <span class="block text-[10px] font-semibold text-amber-700 uppercase">Save Karna Baaki</span>
-                        <span class="font-display font-extrabold text-xs sm:text-sm text-amber-800" id="pendingSaveRupees">₹0</span>
-                    </div>
+                <button type="button" onclick="openSpiritualQuestionModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold shadow-2xs transition shrink-0">
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                    <span>Add / Remove</span>
+                </button>
+            </div>
+
+            <!-- Category Filter Pills for 27 Spiritual Questions -->
+            <div id="spiritualCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Spiritual Questions & Answers Cards -->
+            <section id="spiritualQuestionsContainer" class="space-y-4">
+                <!-- Populated dynamically by JS -->
+            </section>
+
+            <!-- Empty State if all spiritual questions are removed -->
+            <div id="spiritualEmptyState" class="hidden bg-white rounded-2xl p-8 border border-dashed border-indigo-300 text-center space-y-3">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="book-open" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slatewarm-900">Koi Spiritual Question Set Nahi Hai</h3>
+                <p class="text-sm text-slatewarm-500 max-w-md mx-auto">
+                    Apne roz ke self-reflection ke liye questions add karein ya default 27 Spiritual Diary questions restore karein.
+                </p>
+                <div class="flex items-center justify-center gap-2.5 flex-wrap">
+                    <button onclick="openSpiritualQuestionModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Naya Question Jodein
+                    </button>
+                    <button onclick="restoreDefault27SpiritualQuestions()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-semibold transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        27 Default Restore Karein
+                    </button>
                 </div>
             </div>
-        </section>
 
-        <!-- Habits Chain List -->
-        <section id="habitsContainer" class="space-y-5">
-            <!-- Habit cards populated dynamically by JS -->
-        </section>
-
-        <!-- Empty State (shown if user deletes all habits) -->
-        <div id="emptyState" class="hidden bg-white rounded-2xl p-8 border border-dashed border-slatewarm-300 text-center space-y-3">
-            <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
-                <i data-lucide="sparkles" class="w-7 h-7"></i>
-            </div>
-            <h3 class="font-display font-bold text-lg text-slatewarm-900">Koi Aadat Set Nahi Hai</h3>
-            <p class="text-sm text-slatewarm-500 max-w-md mx-auto">
-                Ek macro aadat chunein (jaise "Fitness" ya "Reading") aur uske andar 2-3 chhoti kadiyan (micro-habits) jodein.
-            </p>
-            <button onclick="openHabitModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                Pehli Aadat Banayein
-            </button>
+            <!-- 7-Day Spiritual Progress Evaluation Card -->
+            <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="font-display font-bold text-sm text-slatewarm-900">Pichle 7 Din ka Spiritual Evaluation</h4>
+                        <p class="text-[11px] text-slatewarm-500">Har din ka self-evaluation score (%) aur consistency</p>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700" id="spiritualStreakBadge">
+                        🔥 0 Din Streak
+                    </span>
+                </div>
+                <div id="spiritual7DayBars" class="grid grid-cols-7 gap-2 pt-2 items-end h-28">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </section>
         </div>
 
     </main>
@@ -338,6 +460,60 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- MODAL 1B: Manage Spiritual Diary Questions (Add/Del) -->
+    <!-- =================================================== -->
+    <div id="spiritualQuestionModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slatewarm-200 max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+            <div class="px-5 py-4 border-b border-slatewarm-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-slatewarm-900">Spiritual Diary Questions</h3>
+                    <p class="text-xs text-slatewarm-500">Apne reflection questions add, remove ya 27 defaults restore karein</p>
+                </div>
+                <button onclick="closeSpiritualQuestionModal()" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- Add New Question Form -->
+                <form onsubmit="addSpiritualQuestion(event)" class="space-y-2.5 bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200/80">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-800">Naya Question Jodein</label>
+                    <input type="text" id="newSpiritualQuestionInput" required placeholder="Jaise: How much time did I spend in self-study today?"
+                        class="w-full h-10 px-3 bg-white border border-indigo-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div class="flex gap-2">
+                        <input type="text" id="newSpiritualCategoryInput" placeholder="Category (e.g. Sadhana, Seva, Self-Control)"
+                            class="flex-1 h-9 px-3 bg-white border border-indigo-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="px-4 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            Add Question
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Existing Questions List -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slatewarm-500">Aapke Current Questions (<span id="manageQuestionsCount">0</span>)</label>
+                        <button type="button" onclick="restoreDefault27SpiritualQuestions()" class="text-[11px] font-bold text-indigo-700 hover:underline flex items-center gap-1">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                            Reset to 27 Default
+                        </button>
+                    </div>
+                    <div id="manageSpiritualQuestionsList" class="space-y-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slatewarm-100 bg-slatewarm-50 flex justify-end">
+                <button type="button" onclick="closeSpiritualQuestionModal()" class="px-5 py-2.5 rounded-xl bg-slatewarm-900 hover:bg-slatewarm-800 text-white text-xs font-semibold transition">
+                    Done
+                </button>
+            </div>
         </div>
     </div>
 
@@ -573,7 +749,7 @@
         }
 
         // ==========================================
-        // 1. STATE & DEFAULT DATA
+        // 1. STATE & DEFAULT DATA (WITH 27 SPIRITUAL DIARY QUESTIONS)
         // ==========================================
         const STORAGE_KEY = 'micro_habits_144_data_v1';
         const LEGACY_STORAGE_KEY = 'chhoti_aadatein_data_v1';
@@ -590,6 +766,39 @@
 
         const TODAY_STR = getDateStr(new Date());
         let selectedDate = TODAY_STR;
+        let activeTab = 'habits'; // 'habits' | 'spiritual'
+        let selectedSpiritualCategory = 'ALL';
+
+        // Complete 27 Spiritual Diary Questions (Embedded from Spiritual Diary Form)
+        const DEFAULT_SPIRITUAL_QUESTIONS = [
+            { id: 'sd_1', question: 'When did you get up from bed ?', category: 'Routine & Sleep' },
+            { id: 'sd_2', question: 'How many hours did you sleep ?', category: 'Routine & Sleep' },
+            { id: 'sd_3', question: 'How many Malas of Japa ?', category: 'Sadhana & Dhyan' },
+            { id: 'sd_4', question: 'How long in Kirtan ?', category: 'Sadhana & Dhyan' },
+            { id: 'sd_5', question: 'How many Pranayamas ?', category: 'Asana & Pranayama' },
+            { id: 'sd_6', question: 'How long did you perform Asanas ?', category: 'Asana & Pranayama' },
+            { id: 'sd_7', question: 'How long did you meditate in one Asana?', category: 'Sadhana & Dhyan' },
+            { id: 'sd_8', question: 'How many Gita Slokas did you read or get by heart ?', category: 'Svadhyaya' },
+            { id: 'sd_9', question: 'How long in the company of the wise (Satsanga) ?', category: 'Svadhyaya' },
+            { id: 'sd_10', question: 'How many hours did you observe Mouna ?', category: 'Self-Control' },
+            { id: 'sd_11', question: 'How long in disinterested selfless service ?', category: 'Seva & Charity' },
+            { id: 'sd_12', question: 'How much did you give in charity ?', category: 'Seva & Charity' },
+            { id: 'sd_13', question: 'How many Mantras you wrote ?', category: 'Sadhana & Dhyan' },
+            { id: 'sd_14', question: 'How long did you practice physical exercise ?', category: 'Asana & Pranayama' },
+            { id: 'sd_15', question: 'How many lies did you tell and with what self-punishment ?', category: 'Self-Control' },
+            { id: 'sd_16', question: 'How many times and how long of anger and with what self-punishment ?', category: 'Self-Control' },
+            { id: 'sd_17', question: 'How many hours you spent in useless company ?', category: 'Self-Control' },
+            { id: 'sd_18', question: 'How many times you failed in Brahmacharya ?', category: 'Self-Control' },
+            { id: 'sd_19', question: 'How long in study of religious books ?', category: 'Svadhyaya' },
+            { id: 'sd_20', question: 'How many times you failed in the control of evil habits and with what self-punishment ?', category: 'Self-Control' },
+            { id: 'sd_21', question: 'How long you concentrated on your Ishta Devata (Saguna or Nirguna Dhyana- with/without form) ?', category: 'Sadhana & Dhyan' },
+            { id: 'sd_22', question: 'How many days did you observe fast and vigil ?', category: 'Self-Control' },
+            { id: 'sd_23', question: 'Were you regular in your meditation ?', category: 'Sadhana & Dhyan' },
+            { id: 'sd_24', question: 'What virtue are you developing ?', category: 'Inner Growth' },
+            { id: 'sd_25', question: 'What evil quality are you trying to eradicate ?', category: 'Inner Growth' },
+            { id: 'sd_26', question: 'What Indriya(senses) is troubling you most ?', category: 'Inner Growth' },
+            { id: 'sd_27', question: 'When did you go to bed ?', category: 'Routine & Sleep' }
+        ];
 
         // Default realistic Hinglish micro-habit chains for first-time users
         const DEFAULT_DATA = {
@@ -625,6 +834,10 @@
             },
             // savedRupees[dateStr][habitId] = [array of stepIds for which ₹1 was actually saved]
             savedRupees: {},
+            // Spiritual Diary Questions & Daily Entries
+            spiritualQuestions: JSON.parse(JSON.stringify(DEFAULT_SPIRITUAL_QUESTIONS)),
+            // spiritualEntries[dateStr][questionId] = { answer: string, rating: number (1-5) }
+            spiritualEntries: {},
             lastUpdated: new Date().toISOString()
         };
 
@@ -633,6 +846,26 @@
         let autoPushTimer = null;
         let isSyncingNow = false;
         let syncState = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error'
+
+        function ensureAppDataSchema(obj) {
+            if (!obj.habits) obj.habits = [];
+            if (!obj.logs) obj.logs = {};
+            if (!obj.savedRupees) obj.savedRupees = {};
+
+            // Auto-upgrade if user only had the old 4 sample questions (sq_1..sq_4)
+            const oldSampleIds = ['sq_1', 'sq_2', 'sq_3', 'sq_4'];
+            const hasOnlyOldSamples = Array.isArray(obj.spiritualQuestions)
+                && obj.spiritualQuestions.length === 4
+                && obj.spiritualQuestions.every(q => oldSampleIds.includes(q.id));
+
+            if (!Array.isArray(obj.spiritualQuestions) || hasOnlyOldSamples) {
+                obj.spiritualQuestions = JSON.parse(JSON.stringify(DEFAULT_SPIRITUAL_QUESTIONS));
+            }
+            if (!obj.spiritualEntries || typeof obj.spiritualEntries !== 'object') {
+                obj.spiritualEntries = {};
+            }
+            return obj;
+        }
 
         function detectDefaultRepoFromUrl() {
             try {
@@ -669,13 +902,13 @@
 
             if (hasEncryptedVault) {
                 titleEl.textContent = 'Encrypted Vault Unlock Karein';
-                descEl.innerHTML = 'Aapka data <strong>AES-256-GCM</strong> se locked hai. Apna Master Password daal kar habits unlock karein.';
+                descEl.innerHTML = 'Aapka data <strong>AES-256-GCM</strong> se locked hai. Apna Master Password daal kar habits aur spiritual diary unlock karein.';
                 confirmGroup.classList.add('hidden');
                 document.getElementById('confirmMasterPwdInput').required = false;
                 btnText.textContent = 'Vault Unlock Karein';
             } else {
                 titleEl.textContent = 'Apna Master Password Set Karein';
-                descEl.innerHTML = 'Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Bina is password ke koi bhi aapki habits nahi padh sakta.';
+                descEl.innerHTML = 'Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Bina is password ke koi bhi aapki habits ya spiritual diary nahi padh sakta.';
                 confirmGroup.classList.remove('hidden');
                 document.getElementById('confirmMasterPwdInput').required = true;
                 btnText.textContent = 'Encrypted Vault Banayein';
@@ -722,14 +955,12 @@
                     if (!decrypted || !Array.isArray(decrypted.habits)) {
                         throw new Error('Invalid vault structure');
                     }
-                    if (!decrypted.savedRupees) decrypted.savedRupees = {};
-                    appData = decrypted;
+                    appData = ensureAppDataSchema(decrypted);
                     activeMasterPassword = pwd;
                 } else {
                     // First-time setup OR migrating legacy plain data to encrypted vault
                     if (stored && Array.isArray(stored.habits) && stored.logs) {
-                        if (!stored.savedRupees) stored.savedRupees = {};
-                        appData = stored;
+                        appData = ensureAppDataSchema(stored);
                     } else {
                         appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
                     }
@@ -760,6 +991,7 @@
             isVaultUnlocked = false;
             appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
             document.getElementById('habitsContainer').innerHTML = '';
+            document.getElementById('spiritualQuestionsContainer').innerHTML = '';
             initVaultGateUI();
             document.getElementById('vaultGateScreen').classList.remove('hidden');
             showToast('Vault Lock kar diya gaya 🔒', '🛡️');
@@ -808,6 +1040,51 @@
         function saveSyncConfig() {
             localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
             updateSyncStatusUI();
+        }
+
+        // ==========================================
+        // 1B. TAB NAVIGATION (HABITS VS SPIRITUAL DIARY)
+        // ==========================================
+        function switchActiveTab(tabName) {
+            activeTab = tabName;
+            const tabHabitsBtn = document.getElementById('tabBtnHabits');
+            const tabSpiritualBtn = document.getElementById('tabBtnSpiritual');
+            const habitsView = document.getElementById('habitsViewWrapper');
+            const spiritualView = document.getElementById('spiritualViewWrapper');
+            const habitsOverview = document.getElementById('habitsOverviewBlock');
+            const spiritualOverview = document.getElementById('spiritualOverviewBlock');
+            const headerAddHabitBtn = document.getElementById('headerAddHabitBtn');
+            const headerManageQuestionsBtn = document.getElementById('headerManageQuestionsBtn');
+
+            if (tabName === 'habits') {
+                tabHabitsBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition';
+                tabSpiritualBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition';
+
+                habitsView.classList.remove('hidden');
+                spiritualView.classList.add('hidden');
+                habitsOverview.classList.remove('hidden');
+                spiritualOverview.classList.add('hidden');
+
+                headerAddHabitBtn.classList.remove('hidden');
+                headerAddHabitBtn.classList.add('flex');
+                headerManageQuestionsBtn.classList.add('hidden');
+                headerManageQuestionsBtn.classList.remove('flex');
+            } else {
+                tabHabitsBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition';
+                tabSpiritualBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition';
+
+                habitsView.classList.add('hidden');
+                spiritualView.classList.remove('hidden');
+                habitsOverview.classList.add('hidden');
+                spiritualOverview.classList.remove('hidden');
+
+                headerAddHabitBtn.classList.add('hidden');
+                headerAddHabitBtn.classList.remove('flex');
+                headerManageQuestionsBtn.classList.remove('hidden');
+                headerManageQuestionsBtn.classList.add('flex');
+            }
+
+            renderAll();
         }
 
         // ==========================================
@@ -901,15 +1178,28 @@
             const yesterdayStr = getDateStr(yesterdayDate);
 
             const labelEl = document.getElementById('selectedDateLabel');
-            if (selectedDate === TODAY_STR) {
-                labelEl.textContent = 'Aaj ki Chain';
-                labelEl.className = 'text-xs font-bold uppercase tracking-wider text-brand-600';
-            } else if (selectedDate === yesterdayStr) {
-                labelEl.textContent = 'Kal ki Chain (Yesterday)';
-                labelEl.className = 'text-xs font-bold uppercase tracking-wider text-amber-600';
+            if (activeTab === 'spiritual') {
+                if (selectedDate === TODAY_STR) {
+                    labelEl.textContent = 'Aaj ki Spiritual Diary';
+                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-indigo-600';
+                } else if (selectedDate === yesterdayStr) {
+                    labelEl.textContent = 'Kal ki Spiritual Diary';
+                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-amber-600';
+                } else {
+                    labelEl.textContent = 'Purani Diary History';
+                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-slatewarm-500';
+                }
             } else {
-                labelEl.textContent = 'Purani Chain History';
-                labelEl.className = 'text-xs font-bold uppercase tracking-wider text-slatewarm-500';
+                if (selectedDate === TODAY_STR) {
+                    labelEl.textContent = 'Aaj ki Chain';
+                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-brand-600';
+                } else if (selectedDate === yesterdayStr) {
+                    labelEl.textContent = 'Kal ki Chain (Yesterday)';
+                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-amber-600';
+                } else {
+                    labelEl.textContent = 'Purani Chain History';
+                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-slatewarm-500';
+                }
             }
 
             document.getElementById('nextDayBtn').disabled = (selectedDate >= TODAY_STR);
@@ -926,29 +1216,41 @@
                 const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
                 const dayNum = d.getDate();
 
-                // Check if all habits were completed on this day
-                const totalHabits = appData.habits.length;
-                const completedCount = appData.habits.filter(h => isHabitCompleteOnDate(h, dStr)).length;
-                const allDone = totalHabits > 0 && completedCount === totalHabits;
-                const someDone = completedCount > 0 && completedCount < totalHabits;
+                let allDone = false;
+                let someDone = false;
+
+                if (activeTab === 'spiritual') {
+                    const evalStats = getSpiritualDayStats(dStr);
+                    allDone = evalStats.totalQuestions > 0 && evalStats.answeredCount === evalStats.totalQuestions;
+                    someDone = evalStats.answeredCount > 0 && !allDone;
+                } else {
+                    const totalHabits = appData.habits.length;
+                    const completedCount = appData.habits.filter(h => isHabitCompleteOnDate(h, dStr)).length;
+                    allDone = totalHabits > 0 && completedCount === totalHabits;
+                    someDone = completedCount > 0 && completedCount < totalHabits;
+                }
+
+                const activeBgClass = activeTab === 'spiritual'
+                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                    : 'bg-brand-600 border-brand-600 text-white shadow-sm';
 
                 const btn = document.createElement('button');
                 btn.onclick = () => { selectedDate = dStr; renderAll(); };
                 btn.className = `flex flex-col items-center py-2 px-1 rounded-xl border transition ${
                     isSelected
-                        ? 'bg-brand-600 border-brand-600 text-white shadow-sm'
+                        ? activeBgClass
                         : 'bg-slatewarm-50 border-slatewarm-200/80 text-slatewarm-700 hover:bg-slatewarm-100'
                 }`;
 
                 let dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white/40' : 'bg-transparent'}"></span>`;
                 if (allDone) {
-                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white' : 'bg-brand-500'}"></span>`;
+                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white' : (activeTab === 'spiritual' ? 'bg-indigo-500' : 'bg-brand-500')}"></span>`;
                 } else if (someDone) {
                     dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-brand-200' : 'bg-amber-400'}"></span>`;
                 }
 
                 btn.innerHTML = `
-                    <span class="text-[10px] font-medium ${isSelected ? 'text-brand-100' : 'text-slatewarm-400'}">${dayName}</span>
+                    <span class="text-[10px] font-medium ${isSelected ? 'text-white/80' : 'text-slatewarm-400'}">${dayName}</span>
                     <span class="text-sm font-bold mt-0.5">${dayNum}</span>
                     ${dotHTML}
                 `;
@@ -1225,6 +1527,371 @@
         }
 
         // ==========================================
+        // 4B. SPIRITUAL DIARY & EVALUATION LOGIC
+        // ==========================================
+        function getSpiritualDayStats(dateStr) {
+            const questions = appData.spiritualQuestions || [];
+            const dayEntries = (appData.spiritualEntries && appData.spiritualEntries[dateStr]) || {};
+            let answeredCount = 0;
+            let earnedPoints = 0;
+            const maxPoints = questions.length * 5;
+
+            questions.forEach(q => {
+                const entry = dayEntries[q.id];
+                const hasAnswer = entry && entry.answer && entry.answer.trim().length > 0;
+                const rating = entry && Number(entry.rating) ? Number(entry.rating) : 0;
+                if (hasAnswer || rating > 0) {
+                    answeredCount++;
+                }
+                earnedPoints += rating;
+            });
+
+            const scorePct = maxPoints > 0 ? Math.round((earnedPoints / maxPoints) * 100) : 0;
+            return {
+                totalQuestions: questions.length,
+                answeredCount,
+                earnedPoints,
+                maxPoints,
+                scorePct
+            };
+        }
+
+        function calculateSpiritualStreak() {
+            let streak = 0;
+            let checkDate = new Date();
+            const todayStats = getSpiritualDayStats(getDateStr(checkDate));
+            if (todayStats.answeredCount === 0) {
+                checkDate.setDate(checkDate.getDate() - 1);
+            }
+            while (true) {
+                const dStr = getDateStr(checkDate);
+                const stats = getSpiritualDayStats(dStr);
+                if (stats.totalQuestions > 0 && stats.answeredCount > 0) {
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function renderSpiritualCategoryFilter(questions) {
+            const catBar = document.getElementById('spiritualCategoryBar');
+            if (!catBar) return;
+
+            if (questions.length === 0) {
+                catBar.innerHTML = '';
+                return;
+            }
+
+            const categories = ['ALL'];
+            questions.forEach(q => {
+                if (q.category && !categories.includes(q.category)) {
+                    categories.push(q.category);
+                }
+            });
+
+            if (!categories.includes(selectedSpiritualCategory)) {
+                selectedSpiritualCategory = 'ALL';
+            }
+
+            catBar.innerHTML = categories.map(cat => {
+                const isSelected = cat === selectedSpiritualCategory;
+                const label = cat === 'ALL' ? `All (${questions.length})` : escapeHTML(cat);
+                return `
+                    <button type="button" onclick="selectedSpiritualCategory='${cat.replace(/'/g, "\\'")}'; renderSpiritualDiary();"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${
+                            isSelected
+                                ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                                : 'bg-white border-slatewarm-200 text-slatewarm-600 hover:bg-indigo-50'
+                        }">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderSpiritualDiary() {
+            const container = document.getElementById('spiritualQuestionsContainer');
+            const emptyState = document.getElementById('spiritualEmptyState');
+            const questions = appData.spiritualQuestions || [];
+            const dayEntries = (appData.spiritualEntries && appData.spiritualEntries[selectedDate]) || {};
+
+            // Update tab badge always
+            const todayStats = getSpiritualDayStats(selectedDate);
+            const tabBadge = document.getElementById('spiritualTabBadge');
+            if (tabBadge) {
+                tabBadge.textContent = `${todayStats.answeredCount}/${todayStats.totalQuestions}`;
+            }
+
+            // Update Spiritual Overview Card Stats
+            const completionPct = todayStats.totalQuestions > 0
+                ? Math.round((todayStats.answeredCount / todayStats.totalQuestions) * 100)
+                : 0;
+            document.getElementById('spiritualProgressText').textContent = `${todayStats.answeredCount} / ${todayStats.totalQuestions} Questions Answered`;
+            document.getElementById('spiritualScorePercent').textContent = `Self-Eval: ${todayStats.scorePct}%`;
+            document.getElementById('spiritualProgressBar').style.width = `${completionPct}%`;
+            document.getElementById('statTodayScore').textContent = `${todayStats.earnedPoints} / ${todayStats.maxPoints}`;
+
+            // Calculate 7-day average & total logged days
+            let sum7Pct = 0;
+            const last7BarsData = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dStr = getDateStr(d);
+                const st = getSpiritualDayStats(dStr);
+                sum7Pct += st.scorePct;
+                last7BarsData.push({
+                    dateStr: dStr,
+                    dayLabel: d.toLocaleDateString('en-US', { weekday: 'short' }),
+                    pct: st.scorePct,
+                    answered: st.answeredCount
+                });
+            }
+            const avg7Pct = Math.round(sum7Pct / 7);
+            document.getElementById('stat7DayAvg').textContent = `${avg7Pct}%`;
+
+            const totalDiaryDays = Object.keys(appData.spiritualEntries || {}).filter(dStr => {
+                return getSpiritualDayStats(dStr).answeredCount > 0;
+            }).length;
+            document.getElementById('statTotalDiaryDays').textContent = `${totalDiaryDays}`;
+
+            const streak = calculateSpiritualStreak();
+            document.getElementById('spiritualStreakBadge').textContent = `🔥 ${streak} Din Streak`;
+
+            // Render 7-Day Evaluation Bar Chart
+            const barsContainer = document.getElementById('spiritual7DayBars');
+            barsContainer.innerHTML = last7BarsData.map(item => {
+                const barHeight = Math.max(8, item.pct);
+                const isSelected = item.dateStr === selectedDate;
+                return `
+                    <button type="button" onclick="selectedDate='${item.dateStr}'; renderAll();"
+                        class="flex flex-col items-center justify-end h-full gap-1 group" title="${item.dateStr}: ${item.pct}%">
+                        <span class="text-[10px] font-bold ${item.pct > 0 ? 'text-indigo-700' : 'text-slatewarm-400'}">${item.pct}%</span>
+                        <div class="w-full max-w-[28px] bg-slatewarm-100 rounded-lg h-16 flex items-end overflow-hidden p-0.5 ${isSelected ? 'ring-2 ring-indigo-500' : ''}">
+                            <div class="w-full rounded-md transition-all duration-500 ${item.pct >= 70 ? 'bg-indigo-600' : item.pct > 0 ? 'bg-indigo-400' : 'bg-slatewarm-200'}"
+                                style="height: ${barHeight}%"></div>
+                        </div>
+                        <span class="text-[10px] font-semibold ${isSelected ? 'text-indigo-700 font-bold' : 'text-slatewarm-500'}">${item.dayLabel}</span>
+                    </button>
+                `;
+            }).join('');
+
+            renderSpiritualCategoryFilter(questions);
+
+            if (questions.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = '';
+
+            const ratingLabels = {
+                1: '1 • Shuruat',
+                2: '2 • Thoda Sudhar',
+                3: '3 • Santulit',
+                4: '4 • Achha',
+                5: '5 • Uttam'
+            };
+
+            questions.forEach((q, originalIdx) => {
+                if (selectedSpiritualCategory !== 'ALL' && q.category !== selectedSpiritualCategory) {
+                    return;
+                }
+
+                const entry = dayEntries[q.id] || { answer: '', rating: 0 };
+                const currentRating = Number(entry.rating) || 0;
+                const hasAnswer = entry.answer && entry.answer.trim().length > 0;
+
+                const card = document.createElement('article');
+                card.className = `bg-white rounded-2xl p-4 sm:p-5 border transition shadow-sm space-y-3.5 ${
+                    (hasAnswer && currentRating > 0) ? 'border-indigo-300 ring-1 ring-indigo-500/15' : 'border-slatewarm-200'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 h-6 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold inline-flex items-center justify-center">
+                                    Q${originalIdx + 1}
+                                </span>
+                                ${q.category ? `
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200/80">
+                                        ${escapeHTML(q.category)}
+                                    </span>
+                                ` : ''}
+                                ${(hasAnswer && currentRating > 0) ? `
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                        <i data-lucide="check" class="w-3 h-3"></i> Evaluated
+                                    </span>
+                                ` : ''}
+                            </div>
+                            <h4 class="font-display font-bold text-sm sm:text-base text-slatewarm-900 leading-snug pt-0.5">
+                                ${escapeHTML(q.question)}
+                            </h4>
+                        </div>
+                        <button type="button" onclick="askDeleteSpiritualQuestion('${q.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-slatewarm-400 hover:text-red-600 transition shrink-0" title="Question Hatayein">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Answer Textarea -->
+                    <div>
+                        <textarea rows="2"
+                            onchange="saveSpiritualAnswer('${q.id}', this.value)"
+                            placeholder="Apna honest jawab / count / time yahan likhein..."
+                            class="w-full p-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm text-slatewarm-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition resize-y">${escapeHTML(entry.answer || '')}</textarea>
+                    </div>
+
+                    <!-- Self-Evaluation Rating Pills (1 to 5) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slatewarm-500">Self-Evaluation:</span>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${[1, 2, 3, 4, 5].map(score => `
+                                <button type="button"
+                                    onclick="setSpiritualRating('${q.id}', ${score})"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                                        currentRating === score
+                                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
+                                            : 'bg-slatewarm-50 hover:bg-indigo-50 border-slatewarm-200 text-slatewarm-600'
+                                    }">
+                                    ${score}
+                                </button>
+                            `).join('')}
+                            <span class="text-[11px] font-semibold text-indigo-700 ml-1">
+                                ${currentRating > 0 ? ratingLabels[currentRating] : 'Rate karein'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        async function saveSpiritualAnswer(questionId, answerText) {
+            if (!appData.spiritualEntries) appData.spiritualEntries = {};
+            if (!appData.spiritualEntries[selectedDate]) appData.spiritualEntries[selectedDate] = {};
+            if (!appData.spiritualEntries[selectedDate][questionId]) {
+                appData.spiritualEntries[selectedDate][questionId] = { answer: '', rating: 0 };
+            }
+            appData.spiritualEntries[selectedDate][questionId].answer = answerText.trim();
+            renderAll();
+            await saveAppData(true);
+            showToast('Spiritual diary answer save ho gaya ✨', '📖');
+        }
+
+        async function setSpiritualRating(questionId, score) {
+            if (!appData.spiritualEntries) appData.spiritualEntries = {};
+            if (!appData.spiritualEntries[selectedDate]) appData.spiritualEntries[selectedDate] = {};
+            if (!appData.spiritualEntries[selectedDate][questionId]) {
+                appData.spiritualEntries[selectedDate][questionId] = { answer: '', rating: 0 };
+            }
+            const curr = appData.spiritualEntries[selectedDate][questionId].rating;
+            appData.spiritualEntries[selectedDate][questionId].rating = (curr === score) ? 0 : score;
+            renderAll();
+            await saveAppData(true);
+        }
+
+        function openSpiritualQuestionModal() {
+            renderManageSpiritualQuestionsList();
+            document.getElementById('spiritualQuestionModal').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => document.getElementById('newSpiritualQuestionInput').focus(), 100);
+        }
+
+        function closeSpiritualQuestionModal() {
+            document.getElementById('spiritualQuestionModal').classList.add('hidden');
+        }
+
+        function renderManageSpiritualQuestionsList() {
+            const listEl = document.getElementById('manageSpiritualQuestionsList');
+            const countEl = document.getElementById('manageQuestionsCount');
+            const questions = appData.spiritualQuestions || [];
+            if (countEl) countEl.textContent = questions.length;
+
+            if (questions.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slatewarm-400 text-center py-4">Abhi koi question nahi hai. Upar se naya question add karein ya 27 Default restore karein.</p>`;
+                return;
+            }
+            listEl.innerHTML = questions.map((q, idx) => `
+                <div class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-slatewarm-50 border border-slatewarm-200">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-bold text-indigo-700">Q${idx + 1}.</span>
+                            ${q.category ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">${escapeHTML(q.category)}</span>` : ''}
+                        </div>
+                        <p class="text-xs font-medium text-slatewarm-800 mt-0.5">${escapeHTML(q.question)}</p>
+                    </div>
+                    <button type="button" onclick="deleteSpiritualQuestionDirect('${q.id}')" class="p-2 rounded-lg hover:bg-red-50 text-slatewarm-400 hover:text-red-600 transition shrink-0" title="Remove Question">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function addSpiritualQuestion(e) {
+            e.preventDefault();
+            const qInput = document.getElementById('newSpiritualQuestionInput');
+            const cInput = document.getElementById('newSpiritualCategoryInput');
+            const qText = qInput.value.trim();
+            const cText = cInput.value.trim();
+            if (!qText) return;
+
+            if (!Array.isArray(appData.spiritualQuestions)) appData.spiritualQuestions = [];
+            appData.spiritualQuestions.push({
+                id: 'sq_' + Date.now(),
+                question: qText,
+                category: cText || 'Inner Growth'
+            });
+
+            qInput.value = '';
+            cInput.value = '';
+            renderManageSpiritualQuestionsList();
+            renderAll();
+            await saveAppData(true);
+            showToast('Naya Spiritual Question jud gaya!', '📖');
+        }
+
+        async function deleteSpiritualQuestionDirect(qId) {
+            appData.spiritualQuestions = (appData.spiritualQuestions || []).filter(q => q.id !== qId);
+            renderManageSpiritualQuestionsList();
+            renderAll();
+            await saveAppData(true);
+            showToast('Question hata diya gaya.', '🗑️');
+        }
+
+        async function restoreDefault27SpiritualQuestions() {
+            appData.spiritualQuestions = JSON.parse(JSON.stringify(DEFAULT_SPIRITUAL_QUESTIONS));
+            selectedSpiritualCategory = 'ALL';
+            renderManageSpiritualQuestionsList();
+            renderAll();
+            await saveAppData(true);
+            showToast('27 Spiritual Diary questions restore ho gaye!', '✨');
+        }
+
+        function askDeleteSpiritualQuestion(qId) {
+            document.getElementById('confirmTitle').textContent = 'Spiritual Question Hatayein?';
+            document.getElementById('confirmMessage').textContent = 'Yeh question aapki diary list se hat jayega.';
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('confirmActionBtn').onclick = async () => {
+                appData.spiritualQuestions = (appData.spiritualQuestions || []).filter(q => q.id !== qId);
+                renderAll();
+                await saveAppData(true);
+                showToast('Question hata diya gaya.', '🗑️');
+                closeConfirmModal();
+            };
+        }
+
+        // ==========================================
         // 5. CREATE & EDIT HABIT MODAL LOGIC
         // ==========================================
         function openHabitModal(habitId = null) {
@@ -1356,6 +2023,8 @@
         let habitToDeleteId = null;
         function askDeleteHabit(habitId) {
             habitToDeleteId = habitId;
+            document.getElementById('confirmTitle').textContent = 'Aadat Delete Karein?';
+            document.getElementById('confirmMessage').textContent = 'Iski saari micro-habits aur streak history hat jayegi.';
             document.getElementById('confirmModal').classList.remove('hidden');
             document.getElementById('confirmActionBtn').onclick = async () => {
                 if (habitToDeleteId) {
@@ -1550,8 +2219,7 @@
                     const remoteTime = new Date(remoteDecrypted.lastUpdated || 0).getTime();
 
                     if (remoteTime > localTime) {
-                        if (!remoteDecrypted.savedRupees) remoteDecrypted.savedRupees = {};
-                        appData = remoteDecrypted;
+                        appData = ensureAppDataSchema(remoteDecrypted);
                         await saveAppData(false); // Re-encrypt & save locally without re-triggering push
                         renderAll();
                         if (!silent) showToast(`"${branch}" branch se latest encrypted data sync ho gaya!`, '☁️');
@@ -1731,15 +2399,13 @@
                         if (!Array.isArray(decrypted.habits) || typeof decrypted.logs !== 'object') {
                             throw new Error('Invalid decrypted data');
                         }
-                        if (!decrypted.savedRupees) decrypted.savedRupees = {};
-                        appData = decrypted;
+                        appData = ensureAppDataSchema(decrypted);
                     } else {
                         // Legacy plain JSON backup restore
                         if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
                             throw new Error('Invalid JSON structure');
                         }
-                        if (!parsed.savedRupees) parsed.savedRupees = {};
-                        appData = parsed;
+                        appData = ensureAppDataSchema(parsed);
                     }
 
                     await saveAppData(true);
@@ -1789,6 +2455,7 @@
             if (!isVaultUnlocked) return;
             renderDateControls();
             renderHabits();
+            renderSpiritualDiary();
             updateSyncStatusUI();
         }
 
