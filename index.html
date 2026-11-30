@@ -97,7 +97,7 @@
                 </div>
                 <div>
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        AES-256-GCM Encrypted
+                        AES-256-GCM • 24h Session
                     </span>
                     <h2 class="font-display font-bold text-xl text-slatewarm-900 mt-0.5">Micro Habits 144</h2>
                 </div>
@@ -106,7 +106,7 @@
             <div id="vaultGateSetupInfo" class="space-y-1.5">
                 <h3 class="font-display font-bold text-base text-slatewarm-900" id="vaultGateTitle">Apna Master Password Set Karein</h3>
                 <p class="text-xs text-slatewarm-500 leading-relaxed" id="vaultGateDesc">
-                    Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Bina is password ke koi bhi aapki habits ya spiritual diary nahi padh sakta.
+                    Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Ek baar unlock karne par 24 ghante ki inactivity tak yaad rahega.
                 </p>
             </div>
 
@@ -158,7 +158,7 @@
                         <h1 class="font-display font-bold text-lg sm:text-xl leading-tight tracking-tight text-slatewarm-900">
                             Micro Habits 144
                         </h1>
-                        <span class="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="AES-256-GCM Encrypted">
+                        <span class="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="AES-256-GCM Encrypted (24h active session)">
                             <i data-lucide="shield-check" class="w-3 h-3"></i> AES-256
                         </span>
                     </div>
@@ -167,7 +167,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="lockVaultNow()" class="p-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatewarm-100 hover:bg-amber-50 text-slatewarm-700 hover:text-amber-700 transition border border-slatewarm-200" title="Lock Vault">
+                <button onclick="lockVaultNow()" class="p-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatewarm-100 hover:bg-amber-50 text-slatewarm-700 hover:text-amber-700 transition border border-slatewarm-200" title="Lock Vault Now">
                     <i data-lucide="lock" class="w-4 h-4"></i>
                 </button>
                 <button onclick="openSyncModal(false)" id="syncHeaderBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-700 transition border border-slatewarm-200" title="Auto-Sync & Backup">
@@ -205,15 +205,22 @@
             </button>
         </div>
 
-        <!-- Shared Date Strip & Daily Overview Card -->
+        <!-- Shared Date Strip & Daily Overview Card (Unlimited History Navigation) -->
         <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
                 <div>
                     <span class="text-xs font-semibold uppercase tracking-wider text-brand-600" id="selectedDateLabel">Aaj ki Chain</span>
-                    <h2 class="font-display font-bold text-lg sm:text-xl text-slatewarm-900" id="fullDateDisplay">Saturday, 28 Nov</h2>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-display font-bold text-lg sm:text-xl text-slatewarm-900" id="fullDateDisplay">Saturday, 28 Nov</h2>
+                        <!-- Direct Any-Date Calendar Jump -->
+                        <label class="p-1.5 rounded-lg bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-600 cursor-pointer transition" title="Kisi bhi date par jayein (Unlimited History)">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            <input type="date" id="jumpDateInput" onchange="jumpToDate(this.value)" class="sr-only">
+                        </label>
+                    </div>
                 </div>
                 <div class="flex items-center gap-1.5 bg-slatewarm-100 p-1 rounded-xl border border-slatewarm-200">
-                    <button onclick="shiftDate(-1)" class="p-2 rounded-lg hover:bg-white text-slatewarm-600 transition" aria-label="Pichla din">
+                    <button onclick="shiftDate(-1)" class="p-2 rounded-lg hover:bg-white text-slatewarm-600 transition" aria-label="Pichla din" title="Pichla din (Unlimited)">
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
                     </button>
                     <button onclick="selectToday()" id="todayBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slatewarm-800 shadow-xs transition">
@@ -225,7 +232,7 @@
                 </div>
             </div>
 
-            <!-- 7-Day Mini Calendar Strip -->
+            <!-- Rolling 7-Day Window Strip (Centered around selectedDate so unlimited past dates are visible) -->
             <div class="grid grid-cols-7 gap-1.5 sm:gap-2 pt-1" id="weekStrip">
                 <!-- Populated by JS -->
             </div>
@@ -243,8 +250,8 @@
                     </div>
                 </div>
 
-                <!-- ₹1 Micro-Habit Savings Reward Summary Bar -->
-                <div class="pt-2 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2">
+                <!-- ₹1 Micro-Habit Savings Reward Summary Bar + One-Click Bulk Save -->
+                <div class="pt-2.5 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2">
                         <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center font-display font-extrabold text-sm shrink-0">
                             ₹1
@@ -254,7 +261,7 @@
                             <p class="text-[11px] text-slatewarm-500">Har micro habit poori = ₹1 reward</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <div class="px-2.5 py-1.5 rounded-xl bg-brand-50 border border-brand-200/80 text-right">
                             <span class="block text-[10px] font-semibold text-brand-700 uppercase">Saved</span>
                             <span class="font-display font-extrabold text-xs sm:text-sm text-brand-800" id="totalSavedRupees">₹0</span>
@@ -263,6 +270,12 @@
                             <span class="block text-[10px] font-semibold text-amber-700 uppercase">Save Karna Baaki</span>
                             <span class="font-display font-extrabold text-xs sm:text-sm text-amber-800" id="pendingSaveRupees">₹0</span>
                         </div>
+                        <button type="button" id="bulkSaveRupeesBtn" onclick="bulkSaveAllPendingRupees()"
+                            class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
+                            title="Ek click mein saare pending ₹1 ko Saved mark karein">
+                            <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                            <span id="bulkSaveBtnText">Bulk Save All</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -271,7 +284,7 @@
             <div id="spiritualOverviewBlock" class="hidden space-y-3 pt-1">
                 <div class="flex justify-between items-center text-xs font-medium">
                     <span class="text-slatewarm-600" id="spiritualProgressText">0 / 27 Questions Answered</span>
-                    <span class="font-bold text-indigo-700" id="spiritualScorePercent">Self-Eval: 0%</span>
+                    <span class="font-bold text-indigo-700" id="spiritualScorePercent">Avg Satisfaction: 0%</span>
                 </div>
                 <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
                     <div id="spiritualProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -280,15 +293,15 @@
                 <!-- Spiritual Self-Evaluation Stats Row -->
                 <div class="pt-2 border-t border-slatewarm-100 grid grid-cols-3 gap-2 text-center">
                     <div class="p-2 rounded-xl bg-indigo-50/70 border border-indigo-100">
-                        <span class="block text-[10px] font-bold uppercase text-indigo-600">Aaj ka Score</span>
-                        <span class="font-display font-extrabold text-sm text-indigo-900" id="statTodayScore">0 / 135</span>
+                        <span class="block text-[10px] font-bold uppercase text-indigo-600">Selected Day Avg</span>
+                        <span class="font-display font-extrabold text-sm text-indigo-900" id="statTodayScore">0%</span>
                     </div>
                     <div class="p-2 rounded-xl bg-purple-50/70 border border-purple-100">
-                        <span class="block text-[10px] font-bold uppercase text-purple-600">7-Day Avg</span>
-                        <span class="font-display font-extrabold text-sm text-purple-900" id="stat7DayAvg">0%</span>
+                        <span class="block text-[10px] font-bold uppercase text-purple-600">Overall All-Time Avg</span>
+                        <span class="font-display font-extrabold text-sm text-purple-900" id="statOverallAvg">0%</span>
                     </div>
                     <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100">
-                        <span class="block text-[10px] font-bold uppercase text-amber-700">Diary Days</span>
+                        <span class="block text-[10px] font-bold uppercase text-amber-700">Total Diary Days</span>
                         <span class="font-display font-extrabold text-sm text-amber-900" id="statTotalDiaryDays">0</span>
                     </div>
                 </div>
@@ -323,21 +336,27 @@
         <!-- VIEW 2: SPIRITUAL DIARY & SELF-EVALUATION  -->
         <!-- ========================================== -->
         <div id="spiritualViewWrapper" class="hidden space-y-5">
-            <!-- Header Action Bar for Spiritual Questions -->
-            <div class="flex items-center justify-between gap-3 bg-indigo-50/80 border border-indigo-200/80 rounded-2xl px-4 py-3">
+            <!-- Header Action Bar for Spiritual Questions & Full History Log -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 bg-indigo-50/80 border border-indigo-200/80 rounded-2xl px-4 py-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
                         <i data-lucide="book-heart" class="w-4 h-4"></i>
                     </div>
                     <div>
                         <h3 class="font-display font-bold text-sm text-indigo-950">Spiritual Diary (Sadhana & Atma-Chintan)</h3>
-                        <p class="text-[11px] text-indigo-700">Answer likhein aur 1–5 rating se khud ko evaluate karein</p>
+                        <p class="text-[11px] text-indigo-700">Answer likhein aur 0–100% satisfaction set karein</p>
                     </div>
                 </div>
-                <button type="button" onclick="openSpiritualQuestionModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold shadow-2xs transition shrink-0">
-                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-                    <span>Add / Remove</span>
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openSpiritualHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition">
+                        <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                        <span>All Dates Log</span>
+                    </button>
+                    <button type="button" onclick="openSpiritualQuestionModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold shadow-2xs transition">
+                        <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                        <span>Add / Remove</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Category Filter Pills for 27 Spiritual Questions -->
@@ -371,12 +390,12 @@
                 </div>
             </div>
 
-            <!-- 7-Day Spiritual Progress Evaluation Card -->
+            <!-- Rolling Spiritual Progress Evaluation Card -->
             <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h4 class="font-display font-bold text-sm text-slatewarm-900">Pichle 7 Din ka Spiritual Evaluation</h4>
-                        <p class="text-[11px] text-slatewarm-500">Har din ka self-evaluation score (%) aur consistency</p>
+                        <h4 class="font-display font-bold text-sm text-slatewarm-900">Spiritual Satisfaction Progress</h4>
+                        <p class="text-[11px] text-slatewarm-500">Har din ka average satisfaction (%) • Kisi bhi bar par click karke dekhein</p>
                     </div>
                     <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700" id="spiritualStreakBadge">
                         🔥 0 Din Streak
@@ -420,6 +439,7 @@
                         <select id="habitIconInput" class="w-16 h-12 text-center text-xl bg-slatewarm-50 border border-slatewarm-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                             <option value="💪">💪</option>
                             <option value="🌅">🌅</option>
+                            <option value="🌙">🌙</option>
                             <option value="📚">📚</option>
                             <option value="💧">💧</option>
                             <option value="🧘">🧘</option>
@@ -427,9 +447,18 @@
                             <option value="🥗">🥗</option>
                             <option value="🎯">🎯</option>
                         </select>
-                        <input type="text" id="habitTitleInput" required placeholder="Jaise: Daily Fitness & Pushups" class="flex-1 h-12 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        <input type="text" id="habitTitleInput" required placeholder="Jaise: Night Prep → Morning Workout" class="flex-1 h-12 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
                     </div>
-                    <input type="text" id="habitTriggerInput" placeholder="Trigger / Kab karna hai? (Jaise: Subah uthte hi)" class="w-full h-10 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs text-slatewarm-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    <input type="text" id="habitTriggerInput" placeholder="Trigger / Kab karna hai? (Jaise: Raat ko prep, subah execution)" class="w-full h-10 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs text-slatewarm-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+
+                    <!-- Night-to-Morning Split Option -->
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 cursor-pointer">
+                        <input type="checkbox" id="habitOvernightInput" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+                        <div>
+                            <span class="block text-xs font-bold text-indigo-950">🌙 Night → ☀️ Morning Split Chain</span>
+                            <span class="block text-[11px] text-indigo-700">On karein agar aap raat ko kuch micro steps tick karte hain aur bache hue steps agle din subah continue karte hain.</span>
+                        </div>
+                    </label>
                 </div>
 
                 <!-- Micro-Habits Chain Builder -->
@@ -438,7 +467,7 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-slatewarm-600">2. Chhoti Kadiyan (Micro-Habit Chain)</label>
                         <span class="text-[11px] text-brand-700 font-medium bg-brand-50 px-2 py-0.5 rounded-md">Har step = ₹1</span>
                     </div>
-                    <p class="text-xs text-slatewarm-500">Saari micro-habits poori hote hi aapki Macro Habit complete maani jayegi.</p>
+                    <p class="text-xs text-slatewarm-500">Har step ke liye aap <strong>Anytime</strong>, <strong>🌙 Night</strong>, ya <strong>☀️ Morning</strong> slot bhi set kar sakte hain.</p>
 
                     <div id="microStepsBuilder" class="space-y-2.5">
                         <!-- Dynamic step inputs injected here -->
@@ -512,6 +541,39 @@
             <div class="px-5 py-3.5 border-t border-slatewarm-100 bg-slatewarm-50 flex justify-end">
                 <button type="button" onclick="closeSpiritualQuestionModal()" class="px-5 py-2.5 rounded-xl bg-slatewarm-900 hover:bg-slatewarm-800 text-white text-xs font-semibold transition">
                     Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- MODAL 1C: Spiritual Diary All-Dates Progress & Text -->
+    <!-- =================================================== -->
+    <div id="spiritualHistoryModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl shadow-xl border border-slatewarm-200 max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+            <div class="px-5 py-4 border-b border-slatewarm-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-slatewarm-900">Spiritual Diary — Complete Progress & Answers</h3>
+                    <p class="text-xs text-slatewarm-500">Har date mein aapne kya text likha aur kitne % satisfied rahe</p>
+                </div>
+                <button onclick="closeSpiritualHistoryModal()" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="px-5 py-3 bg-slatewarm-50 border-b border-slatewarm-100 flex flex-wrap items-center justify-between gap-2">
+                <input type="text" id="spiritualHistorySearchInput" oninput="renderSpiritualHistoryModalContent()" placeholder="Apne answers ya question se search karein..."
+                    class="flex-1 min-w-[200px] h-9 px-3 bg-white border border-slatewarm-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <span class="text-xs font-bold text-indigo-700" id="historyModalSummaryBadge">0 Entries</span>
+            </div>
+
+            <div id="spiritualHistoryModalList" class="p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slatewarm-100 bg-slatewarm-50 flex justify-end">
+                <button type="button" onclick="closeSpiritualHistoryModal()" class="px-5 py-2.5 rounded-xl bg-slatewarm-900 hover:bg-slatewarm-800 text-white text-xs font-semibold transition">
+                    Close
                 </button>
             </div>
         </div>
@@ -654,12 +716,16 @@
     <!-- JavaScript Application Logic -->
     <script>
         // ==========================================
-        // 0. MILITARY-GRADE CRYPTO ENGINE (AES-256-GCM + PBKDF2 600,000)
+        // 0. MILITARY-GRADE CRYPTO + 24-HOUR INACTIVITY SESSION MEMORY
         // ==========================================
         const PBKDF2_ITERATIONS = 600000;
-        let activeMasterPassword = null; // Kept ONLY in RAM while unlocked
+        const SESSION_KEY = 'micro_habits_144_active_session_v1';
+        const INACTIVITY_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours of inactivity
+
+        let activeMasterPassword = null;
         let isVaultUnlocked = false;
         let openedSyncFromGate = false;
+        let lastActivityTouchWrite = 0;
 
         function bufToB64(buf) {
             const bytes = new Uint8Array(buf);
@@ -674,6 +740,61 @@
             for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
             return bytes;
         }
+
+        function saveUnlockedSession(pwd) {
+            try {
+                const payload = {
+                    pwd: utf8ToBase64(pwd),
+                    lastActivityAt: Date.now()
+                };
+                localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function clearUnlockedSession() {
+            try {
+                localStorage.removeItem(SESSION_KEY);
+            } catch (e) {}
+        }
+
+        function getValidStoredSessionPassword() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.pwd || !parsed.lastActivityAt) return null;
+                const elapsed = Date.now() - Number(parsed.lastActivityAt);
+                if (elapsed > INACTIVITY_TIMEOUT_MS) {
+                    clearUnlockedSession();
+                    return null;
+                }
+                return base64ToUtf8(parsed.pwd);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function recordUserActivity() {
+            if (!isVaultUnlocked || !activeMasterPassword) return;
+            const now = Date.now();
+            // Throttle localStorage write to once every 15 seconds while active
+            if (now - lastActivityTouchWrite > 15000) {
+                lastActivityTouchWrite = now;
+                saveUnlockedSession(activeMasterPassword);
+            }
+        }
+
+        // Track user interactions to keep 24h inactivity timer fresh
+        ['click', 'keydown', 'touchstart', 'scroll', 'input'].forEach(evtName => {
+            window.addEventListener(evtName, recordUserActivity, { passive: true });
+        });
+
+        // Periodically check if 24 hours of inactivity passed while tab stayed open
+        setInterval(() => {
+            if (isVaultUnlocked && !getValidStoredSessionPassword()) {
+                lockVaultNow(true);
+            }
+        }, 60 * 1000);
 
         async function deriveAesKey(password, saltBytes, iterations = PBKDF2_ITERATIONS) {
             const enc = new TextEncoder();
@@ -800,18 +921,19 @@
             { id: 'sd_27', question: 'When did you go to bed ?', category: 'Routine & Sleep' }
         ];
 
-        // Default realistic Hinglish micro-habit chains for first-time users
+        // Clean default data (no pre-ticked step so ₹1 Gullak starts accurately at ₹0)
         const DEFAULT_DATA = {
             habits: [
                 {
                     id: 'habit_1',
-                    title: 'Subah ki Energy & Fitness',
+                    title: 'Night Prep → Morning Workout',
                     icon: '💪',
-                    trigger: 'Bistar chhodte hi (2-Min Rule)',
+                    trigger: 'Raat ko tayari, subah execution',
+                    overnight: true,
                     steps: [
-                        { id: 's1_1', text: '1 glass gunguna paani peena' },
-                        { id: 's1_2', text: 'Workout shoes pehen kar mat bichhana' },
-                        { id: 's1_3', text: 'Sirf 10 Pushups aur 1 min stretching' }
+                        { id: 's1_1', text: 'Raat ko workout clothes aur shoes bahar nikal kar rakhna', slot: 'night' },
+                        { id: 's1_2', text: 'Subah uthte hi 1 glass gunguna paani peena', slot: 'morning' },
+                        { id: 's1_3', text: 'Sirf 10 Pushups aur 1 min stretching karna', slot: 'morning' }
                     ]
                 },
                 {
@@ -819,24 +941,21 @@
                     title: 'Roz Padhne ki Aadat (Reading)',
                     icon: '📚',
                     trigger: 'Raat ko sone se 15 min pehle',
+                    overnight: false,
                     steps: [
-                        { id: 's2_1', text: 'Phone ko silent karke door rakhna' },
-                        { id: 's2_2', text: 'Kitab khol kar sirf 2 pages padhna' },
-                        { id: 's2_3', text: '1 achhi baat diary mein note karna' }
+                        { id: 's2_1', text: 'Phone ko silent karke door rakhna', slot: 'any' },
+                        { id: 's2_2', text: 'Kitab khol kar sirf 2 pages padhna', slot: 'any' },
+                        { id: 's2_3', text: '1 achhi baat diary mein note karna', slot: 'any' }
                     ]
                 }
             ],
             // logs[dateStr][habitId] = [array of completed stepIds]
-            logs: {
-                [TODAY_STR]: {
-                    'habit_1': ['s1_1']
-                }
-            },
+            logs: {},
             // savedRupees[dateStr][habitId] = [array of stepIds for which ₹1 was actually saved]
             savedRupees: {},
             // Spiritual Diary Questions & Daily Entries
             spiritualQuestions: JSON.parse(JSON.stringify(DEFAULT_SPIRITUAL_QUESTIONS)),
-            // spiritualEntries[dateStr][questionId] = { answer: string, rating: number (1-5) }
+            // spiritualEntries[dateStr][questionId] = { answer: string, satisfaction: number (0-100) }
             spiritualEntries: {},
             lastUpdated: new Date().toISOString()
         };
@@ -849,8 +968,48 @@
 
         function ensureAppDataSchema(obj) {
             if (!obj.habits) obj.habits = [];
+            obj.habits.forEach(h => {
+                if (typeof h.overnight !== 'boolean') h.overnight = false;
+                if (Array.isArray(h.steps)) {
+                    h.steps.forEach(s => {
+                        if (!s.slot) s.slot = 'any';
+                    });
+                }
+            });
             if (!obj.logs) obj.logs = {};
             if (!obj.savedRupees) obj.savedRupees = {};
+
+            // Clean up any orphaned rupee/log entries for deleted habits or steps so ₹1 count is always exact
+            const validStepMap = {};
+            obj.habits.forEach(h => {
+                validStepMap[h.id] = new Set((h.steps || []).map(s => s.id));
+            });
+
+            Object.keys(obj.logs).forEach(dStr => {
+                const dayLog = obj.logs[dStr] || {};
+                Object.keys(dayLog).forEach(hId => {
+                    if (!validStepMap[hId]) {
+                        delete dayLog[hId];
+                    } else {
+                        dayLog[hId] = Array.from(new Set(dayLog[hId])).filter(sId => validStepMap[hId].has(sId));
+                        if (dayLog[hId].length === 0) delete dayLog[hId];
+                    }
+                });
+            });
+
+            Object.keys(obj.savedRupees).forEach(dStr => {
+                const daySaved = obj.savedRupees[dStr] || {};
+                const dayLog = obj.logs[dStr] || {};
+                Object.keys(daySaved).forEach(hId => {
+                    if (!validStepMap[hId] || !Array.isArray(dayLog[hId])) {
+                        delete daySaved[hId];
+                    } else {
+                        const completedSet = new Set(dayLog[hId]);
+                        daySaved[hId] = Array.from(new Set(daySaved[hId])).filter(sId => completedSet.has(sId));
+                        if (daySaved[hId].length === 0) delete daySaved[hId];
+                    }
+                });
+            });
 
             // Auto-upgrade if user only had the old 4 sample questions (sq_1..sq_4)
             const oldSampleIds = ['sq_1', 'sq_2', 'sq_3', 'sq_4'];
@@ -864,6 +1023,21 @@
             if (!obj.spiritualEntries || typeof obj.spiritualEntries !== 'object') {
                 obj.spiritualEntries = {};
             }
+
+            // Migrate legacy 1-5 rating to 0-100 satisfaction percentage seamlessly
+            Object.keys(obj.spiritualEntries).forEach(dStr => {
+                const dayObj = obj.spiritualEntries[dStr] || {};
+                Object.keys(dayObj).forEach(qId => {
+                    const entry = dayObj[qId];
+                    if (entry && typeof entry === 'object') {
+                        if (typeof entry.satisfaction !== 'number') {
+                            const oldRating = Number(entry.rating) || 0;
+                            entry.satisfaction = oldRating > 0 ? Math.min(100, oldRating * 20) : 0;
+                        }
+                    }
+                });
+            });
+
             return obj;
         }
 
@@ -902,18 +1076,42 @@
 
             if (hasEncryptedVault) {
                 titleEl.textContent = 'Encrypted Vault Unlock Karein';
-                descEl.innerHTML = 'Aapka data <strong>AES-256-GCM</strong> se locked hai. Apna Master Password daal kar habits aur spiritual diary unlock karein.';
+                descEl.innerHTML = 'Aapka data <strong>AES-256-GCM</strong> se locked hai. Ek baar password daalne ke baad <strong>24 ghante ki inactivity</strong> tak dobara nahi mangega.';
                 confirmGroup.classList.add('hidden');
                 document.getElementById('confirmMasterPwdInput').required = false;
                 btnText.textContent = 'Vault Unlock Karein';
             } else {
                 titleEl.textContent = 'Apna Master Password Set Karein';
-                descEl.innerHTML = 'Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Bina is password ke koi bhi aapki habits ya spiritual diary nahi padh sakta.';
+                descEl.innerHTML = 'Aapka saara data device par aur GitHub <code>data</code> branch par <strong>AES-256-GCM (PBKDF2 600k)</strong> se encrypt hokar save hoga. Ek baar set karne par 24 ghante ki inactivity tak yaad rahega.';
                 confirmGroup.classList.remove('hidden');
                 document.getElementById('confirmMasterPwdInput').required = true;
                 btnText.textContent = 'Encrypted Vault Banayein';
             }
             lucide.createIcons();
+        }
+
+        async function tryAutoRestoreSessionOnBoot() {
+            const savedPwd = getValidStoredSessionPassword();
+            const stored = getRawStoredVault();
+            if (!savedPwd || !isEncryptedEnvelope(stored)) return false;
+
+            try {
+                const decrypted = await decryptPayload(stored, savedPwd);
+                if (!decrypted || !Array.isArray(decrypted.habits)) return false;
+
+                appData = ensureAppDataSchema(decrypted);
+                activeMasterPassword = savedPwd;
+                isVaultUnlocked = true;
+                saveUnlockedSession(savedPwd);
+
+                document.getElementById('vaultGateScreen').classList.add('hidden');
+                renderAll();
+                autoPullFromDataBranch(true);
+                return true;
+            } catch (e) {
+                clearUnlockedSession();
+                return false;
+            }
         }
 
         async function handleVaultUnlockSubmit(e) {
@@ -946,7 +1144,6 @@
             btn.disabled = true;
             btnText.textContent = 'Deriving AES-256 Key...';
 
-            // Small yield so UI updates before 600k PBKDF2 runs
             await new Promise(r => setTimeout(r, 30));
 
             try {
@@ -958,7 +1155,6 @@
                     appData = ensureAppDataSchema(decrypted);
                     activeMasterPassword = pwd;
                 } else {
-                    // First-time setup OR migrating legacy plain data to encrypted vault
                     if (stored && Array.isArray(stored.habits) && stored.logs) {
                         appData = ensureAppDataSchema(stored);
                     } else {
@@ -969,12 +1165,13 @@
                 }
 
                 isVaultUnlocked = true;
+                saveUnlockedSession(pwd);
                 document.getElementById('masterPwdInput').value = '';
                 document.getElementById('confirmMasterPwdInput').value = '';
                 document.getElementById('vaultGateScreen').classList.add('hidden');
 
                 renderAll();
-                showToast('AES-256 Vault Unlocked!', '🔐');
+                showToast('Vault Unlocked! (24h Inactivity Memory Active)', '🔐');
                 autoPullFromDataBranch(true);
             } catch (err) {
                 console.error('Unlock failed:', err);
@@ -986,15 +1183,16 @@
             }
         }
 
-        function lockVaultNow() {
+        function lockVaultNow(dueToTimeout = false) {
             activeMasterPassword = null;
             isVaultUnlocked = false;
+            clearUnlockedSession();
             appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
             document.getElementById('habitsContainer').innerHTML = '';
             document.getElementById('spiritualQuestionsContainer').innerHTML = '';
             initVaultGateUI();
             document.getElementById('vaultGateScreen').classList.remove('hidden');
-            showToast('Vault Lock kar diya gaya 🔒', '🛡️');
+            showToast(dueToTimeout ? '24 ghante inactivity ke karan Vault Lock ho gaya 🔒' : 'Vault Lock kar diya gaya 🔒', '🛡️');
         }
 
         async function changeMasterPassword() {
@@ -1004,6 +1202,7 @@
                 return;
             }
             activeMasterPassword = newPwd;
+            saveUnlockedSession(newPwd);
             document.getElementById('newMasterPwdInput').value = '';
             await saveAppData(true);
             showToast('Master Password badal gaya aur vault re-encrypt ho gaya!', '🔐');
@@ -1088,8 +1287,14 @@
         }
 
         // ==========================================
-        // 2. STREAK, CHAIN & ₹1 REWARD CALCULATIONS
+        // 2. STREAK, OVERNIGHT CHAIN & ₹1 REWARD CALCULATIONS
         // ==========================================
+        function getPrevDateStr(dateStr) {
+            const d = new Date(dateStr + 'T00:00:00');
+            d.setDate(d.getDate() - 1);
+            return getDateStr(d);
+        }
+
         function isHabitCompleteOnDate(habit, dateStr) {
             if (!habit.steps || habit.steps.length === 0) return false;
             const completedSteps = (appData.logs[dateStr] && appData.logs[dateStr][habit.id]) || [];
@@ -1101,7 +1306,6 @@
             let checkDate = new Date();
             const todayCompleted = isHabitCompleteOnDate(habit, getDateStr(checkDate));
 
-            // If not completed today yet, start checking from yesterday so active streak doesn't look 0 mid-day
             if (!todayCompleted) {
                 checkDate.setDate(checkDate.getDate() - 1);
             }
@@ -1118,10 +1322,10 @@
             return streak;
         }
 
-        function getLast7DaysChainStatus(habit) {
+        function getRolling7DaysChainStatus(habit, anchorDateStr) {
             const days = [];
             for (let i = 6; i >= 0; i--) {
-                const d = new Date();
+                const d = new Date(anchorDateStr + 'T00:00:00');
                 d.setDate(d.getDate() - i);
                 const dStr = getDateStr(d);
                 days.push({
@@ -1133,21 +1337,31 @@
             return days;
         }
 
+        // Exact ₹1 calculation strictly matching existing habits & steps
         function calculateRupeeStats() {
             let totalEarned = 0;
             let totalSaved = 0;
+
+            const validStepsByHabit = {};
+            (appData.habits || []).forEach(h => {
+                validStepsByHabit[h.id] = new Set((h.steps || []).map(s => s.id));
+            });
 
             Object.keys(appData.logs || {}).forEach(dateStr => {
                 const dayLogs = appData.logs[dateStr] || {};
                 const daySaved = (appData.savedRupees && appData.savedRupees[dateStr]) || {};
 
                 Object.keys(dayLogs).forEach(habitId => {
-                    const completedArr = Array.isArray(dayLogs[habitId]) ? dayLogs[habitId] : [];
-                    const savedArr = Array.isArray(daySaved[habitId]) ? daySaved[habitId] : [];
-                    totalEarned += completedArr.length;
-                    // Count saved rupees only for completed steps
-                    completedArr.forEach(sId => {
-                        if (savedArr.includes(sId)) totalSaved += 1;
+                    const validSet = validStepsByHabit[habitId];
+                    if (!validSet) return;
+
+                    const completedUnique = Array.from(new Set(Array.isArray(dayLogs[habitId]) ? dayLogs[habitId] : []))
+                        .filter(sId => validSet.has(sId));
+                    const savedUnique = new Set(Array.isArray(daySaved[habitId]) ? daySaved[habitId] : []);
+
+                    totalEarned += completedUnique.length;
+                    completedUnique.forEach(sId => {
+                        if (savedUnique.has(sId)) totalSaved += 1;
                     });
                 });
             });
@@ -1163,19 +1377,76 @@
             const stats = calculateRupeeStats();
             document.getElementById('totalSavedRupees').textContent = `₹${stats.totalSaved}`;
             document.getElementById('pendingSaveRupees').textContent = `₹${stats.pendingSave}`;
+
+            const bulkBtn = document.getElementById('bulkSaveRupeesBtn');
+            const bulkBtnText = document.getElementById('bulkSaveBtnText');
+            if (stats.pendingSave > 0) {
+                bulkBtn.classList.remove('hidden');
+                bulkBtn.classList.add('inline-flex');
+                bulkBtnText.textContent = `Bulk Save All (₹${stats.pendingSave})`;
+            } else {
+                bulkBtn.classList.add('hidden');
+                bulkBtn.classList.remove('inline-flex');
+            }
+        }
+
+        async function bulkSaveAllPendingRupees() {
+            if (!appData.savedRupees) appData.savedRupees = {};
+
+            const validStepsByHabit = {};
+            (appData.habits || []).forEach(h => {
+                validStepsByHabit[h.id] = new Set((h.steps || []).map(s => s.id));
+            });
+
+            let newlySavedCount = 0;
+
+            Object.keys(appData.logs || {}).forEach(dateStr => {
+                const dayLogs = appData.logs[dateStr] || {};
+                if (!appData.savedRupees[dateStr]) appData.savedRupees[dateStr] = {};
+
+                Object.keys(dayLogs).forEach(habitId => {
+                    const validSet = validStepsByHabit[habitId];
+                    if (!validSet) return;
+
+                    const completedSteps = Array.from(new Set(dayLogs[habitId] || [])).filter(sId => validSet.has(sId));
+                    if (completedSteps.length === 0) return;
+
+                    if (!Array.isArray(appData.savedRupees[dateStr][habitId])) {
+                        appData.savedRupees[dateStr][habitId] = [];
+                    }
+                    const savedSet = new Set(appData.savedRupees[dateStr][habitId]);
+
+                    completedSteps.forEach(sId => {
+                        if (!savedSet.has(sId)) {
+                            appData.savedRupees[dateStr][habitId].push(sId);
+                            newlySavedCount++;
+                        }
+                    });
+                });
+            });
+
+            if (newlySavedCount > 0) {
+                renderAll();
+                await saveAppData(true);
+                showToast(`Ek saath ₹${newlySavedCount} Gullak mein Saved mark ho gaye! 💰`, '🎉');
+            }
         }
 
         // ==========================================
-        // 3. DATE NAVIGATION & 7-DAY STRIP
+        // 3. UNLIMITED DATE NAVIGATION & ROLLING 7-DAY STRIP
         // ==========================================
         function renderDateControls() {
             const selObj = new Date(selectedDate + 'T00:00:00');
-            const options = { weekday: 'long', day: 'numeric', month: 'short' };
+            const options = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
             document.getElementById('fullDateDisplay').textContent = selObj.toLocaleDateString('en-IN', options);
 
-            const yesterdayDate = new Date();
-            yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-            const yesterdayStr = getDateStr(yesterdayDate);
+            const jumpInput = document.getElementById('jumpDateInput');
+            if (jumpInput) {
+                jumpInput.value = selectedDate;
+                jumpInput.max = TODAY_STR;
+            }
+
+            const yesterdayStr = getPrevDateStr(TODAY_STR);
 
             const labelEl = document.getElementById('selectedDateLabel');
             if (activeTab === 'spiritual') {
@@ -1205,11 +1476,18 @@
             document.getElementById('nextDayBtn').disabled = (selectedDate >= TODAY_STR);
             document.getElementById('todayBtn').classList.toggle('hidden', selectedDate === TODAY_STR);
 
-            // Render 7-day strip ending on Today
+            // Compute a 7-day rolling window around selectedDate (clamped so it never goes past TODAY_STR)
+            let windowEndObj = new Date(selectedDate + 'T00:00:00');
+            windowEndObj.setDate(windowEndObj.getDate() + 3);
+            const todayObj = new Date(TODAY_STR + 'T00:00:00');
+            if (windowEndObj > todayObj) {
+                windowEndObj = todayObj;
+            }
+
             const weekStrip = document.getElementById('weekStrip');
             weekStrip.innerHTML = '';
             for (let i = 6; i >= 0; i--) {
-                const d = new Date();
+                const d = new Date(windowEndObj);
                 d.setDate(d.getDate() - i);
                 const dStr = getDateStr(d);
                 const isSelected = dStr === selectedDate;
@@ -1268,14 +1546,52 @@
             }
         }
 
+        function jumpToDate(val) {
+            if (!val) return;
+            if (val <= TODAY_STR) {
+                selectedDate = val;
+                renderAll();
+            } else {
+                selectedDate = TODAY_STR;
+                renderAll();
+            }
+        }
+
         function selectToday() {
             selectedDate = TODAY_STR;
             renderAll();
         }
 
         // ==========================================
-        // 4. RENDER HABIT CHAINS & MICRO-STEPS
+        // 4. RENDER HABIT CHAINS & OVERNIGHT NIGHT→MORNING SUPPORT
         // ==========================================
+        function getSlotBadgeHTML(slot) {
+            if (slot === 'night') {
+                return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">🌙 Night</span>`;
+            }
+            if (slot === 'morning') {
+                return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/80">☀️ Morning</span>`;
+            }
+            return '';
+        }
+
+        async function carryOverYesterdayNightSteps(habitId) {
+            const prevStr = getPrevDateStr(selectedDate);
+            const prevCompleted = (appData.logs[prevStr] && appData.logs[prevStr][habitId]) || [];
+            if (prevCompleted.length === 0) return;
+
+            if (!appData.logs[selectedDate]) appData.logs[selectedDate] = {};
+            if (!appData.logs[selectedDate][habitId]) appData.logs[selectedDate][habitId] = [];
+
+            const currSet = new Set(appData.logs[selectedDate][habitId]);
+            prevCompleted.forEach(sId => currSet.add(sId));
+            appData.logs[selectedDate][habitId] = Array.from(currSet);
+
+            renderAll();
+            await saveAppData(true);
+            showToast('Kal raat ke ticked steps carry-over ho gaye! Ab subah ke steps poore karein ☀️', '🔗');
+        }
+
         function renderHabits() {
             const container = document.getElementById('habitsContainer');
             const emptyState = document.getElementById('emptyState');
@@ -1292,6 +1608,7 @@
             container.innerHTML = '';
 
             let completedHabitsCount = 0;
+            const prevDateStr = getPrevDateStr(selectedDate);
 
             appData.habits.forEach((habit) => {
                 const completedStepIds = (appData.logs[selectedDate] && appData.logs[selectedDate][habit.id]) || [];
@@ -1301,8 +1618,15 @@
                 const isChainComplete = totalSteps > 0 && doneSteps === totalSteps;
                 if (isChainComplete) completedHabitsCount++;
 
+                // Check if overnight habit had partial night progress yesterday that can continue today
+                const prevCompletedIds = (appData.logs[prevDateStr] && appData.logs[prevDateStr][habit.id]) || [];
+                const hasUnfinishedOvernightCarry = habit.overnight
+                    && doneSteps === 0
+                    && prevCompletedIds.length > 0
+                    && prevCompletedIds.length < totalSteps;
+
                 const streak = calculateHabitStreak(habit);
-                const last7 = getLast7DaysChainStatus(habit);
+                const last7 = getRolling7DaysChainStatus(habit, selectedDate);
 
                 const card = document.createElement('article');
                 card.className = `bg-white rounded-2xl border transition-all duration-300 overflow-hidden shadow-sm ${
@@ -1321,6 +1645,11 @@
                                     <h3 class="font-display font-bold text-base sm:text-lg text-slatewarm-900 leading-snug">
                                         ${escapeHTML(habit.title)}
                                     </h3>
+                                    ${habit.overnight ? `
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            🌙 Night → ☀️ Morning
+                                        </span>
+                                    ` : ''}
                                     ${isChainComplete ? `
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-800">
                                             <i data-lucide="check-circle-2" class="w-3 h-3"></i> Macro Habit Complete!
@@ -1358,13 +1687,25 @@
                     </div>
                 `;
 
+                // Optional Night-to-Morning Carry-over Banner
+                const overnightBannerHTML = hasUnfinishedOvernightCarry ? `
+                    <div class="px-4 sm:px-5 py-2.5 bg-indigo-50/90 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-indigo-900">
+                            🌙 Kal raat ke <strong>${prevCompletedIds.length}/${totalSteps}</strong> steps ticked the—aaj subah continue karein?
+                        </span>
+                        <button type="button" onclick="carryOverYesterdayNightSteps('${habit.id}')"
+                            class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">
+                            Continue Chain ☀️
+                        </button>
+                    </div>
+                ` : '';
+
                 // Vertical Connected Chain Steps
                 let stepsHTML = `<div class="p-4 sm:p-5 space-y-0">`;
                 habit.steps.forEach((step, idx) => {
                     const isChecked = completedStepIds.includes(step.id);
                     const isRupeeSaved = savedStepIds.includes(step.id);
                     const isLast = idx === habit.steps.length - 1;
-                    // Highlight next actionable step
                     const isNextUp = !isChecked && (idx === 0 || completedStepIds.includes(habit.steps[idx - 1].id));
 
                     stepsHTML += `
@@ -1399,9 +1740,12 @@
                                             ? 'bg-white border-brand-200 shadow-2xs text-slatewarm-900'
                                             : 'bg-slatewarm-50/70 border-slatewarm-200/70 text-slatewarm-700 hover:bg-white'
                                 }">
-                                <span class="text-sm font-medium ${isChecked ? 'line-through decoration-brand-500/60' : ''}">
-                                    ${escapeHTML(step.text)}
-                                </span>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${getSlotBadgeHTML(step.slot)}
+                                    <span class="text-sm font-medium ${isChecked ? 'line-through decoration-brand-500/60' : ''}">
+                                        ${escapeHTML(step.text)}
+                                    </span>
+                                </div>
 
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     ${isNextUp ? `
@@ -1436,20 +1780,21 @@
                 });
                 stepsHTML += `</div>`;
 
-                // Mini 7-Day Visual Chain Bar at Bottom of Card
+                // 7-Day Visual Chain Bar around selectedDate at Bottom of Card
                 const chainHistoryHTML = `
                     <div class="px-4 sm:px-5 py-2.5 bg-slatewarm-50 border-t border-slatewarm-100 flex items-center justify-between text-xs">
-                        <span class="text-slatewarm-500 font-medium">Pichle 7 din ki chain:</span>
+                        <span class="text-slatewarm-500 font-medium">7-din chain window:</span>
                         <div class="flex items-center gap-1">
                             ${last7.map((day, i) => `
                                 <div class="flex items-center">
-                                    <div class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold ${
+                                    <button type="button" onclick="selectedDate='${day.dateStr}'; renderAll();"
+                                        class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold transition ${
                                         day.complete
                                             ? 'bg-brand-500 text-white'
-                                            : 'bg-slatewarm-200/80 text-slatewarm-500'
-                                    }" title="${day.dateStr}">
+                                            : 'bg-slatewarm-200/80 text-slatewarm-500 hover:bg-slatewarm-300'
+                                    } ${day.dateStr === selectedDate ? 'ring-2 ring-brand-700' : ''}" title="${day.dateStr}">
                                         ${day.label}
-                                    </div>
+                                    </button>
                                     ${i < 6 ? `<div class="w-1.5 h-0.5 ${day.complete && last7[i+1].complete ? 'bg-brand-500' : 'bg-slatewarm-200'}"></div>` : ''}
                                 </div>
                             `).join('')}
@@ -1457,7 +1802,7 @@
                     </div>
                 `;
 
-                card.innerHTML = headerHTML + stepsHTML + chainHistoryHTML;
+                card.innerHTML = headerHTML + overnightBannerHTML + stepsHTML + chainHistoryHTML;
                 container.appendChild(card);
             });
 
@@ -1488,7 +1833,6 @@
 
             if (index > -1) {
                 arr.splice(index, 1);
-                // Also remove ₹1 saved flag if micro-habit is unchecked
                 if (appData.savedRupees && appData.savedRupees[selectedDate] && appData.savedRupees[selectedDate][habitId]) {
                     const sIdx = appData.savedRupees[selectedDate][habitId].indexOf(stepId);
                     if (sIdx > -1) appData.savedRupees[selectedDate][habitId].splice(sIdx, 1);
@@ -1500,11 +1844,10 @@
             renderAll();
             await saveAppData(true);
 
-            // Celebrate when a full macro habit chain is completed
             if (habit && !wasCompleteBefore && isHabitCompleteOnDate(habit, selectedDate)) {
                 showToast(`Shabaash! "${habit.title}" Macro Habit poori ho gayi!`, '🔗');
             } else if (index === -1) {
-                showToast('Micro habit poori! Ab ₹1 save karke tick karein 💰', '🪙');
+                showToast('Micro habit poori! ₹1 Gullak mein add ho gaya 💰', '🪙');
             }
         }
 
@@ -1527,32 +1870,55 @@
         }
 
         // ==========================================
-        // 4B. SPIRITUAL DIARY & EVALUATION LOGIC
+        // 4B. SPIRITUAL DIARY: 0-100% SATISFACTION & ALL-DATES HISTORY
         // ==========================================
         function getSpiritualDayStats(dateStr) {
             const questions = appData.spiritualQuestions || [];
             const dayEntries = (appData.spiritualEntries && appData.spiritualEntries[dateStr]) || {};
             let answeredCount = 0;
-            let earnedPoints = 0;
-            const maxPoints = questions.length * 5;
+            let evaluatedCount = 0;
+            let totalSatisfactionSum = 0;
 
             questions.forEach(q => {
                 const entry = dayEntries[q.id];
                 const hasAnswer = entry && entry.answer && entry.answer.trim().length > 0;
-                const rating = entry && Number(entry.rating) ? Number(entry.rating) : 0;
-                if (hasAnswer || rating > 0) {
+                const sat = entry && typeof entry.satisfaction === 'number' ? entry.satisfaction : 0;
+
+                if (hasAnswer || sat > 0) {
                     answeredCount++;
                 }
-                earnedPoints += rating;
+                if (sat > 0 || hasAnswer) {
+                    evaluatedCount++;
+                    totalSatisfactionSum += sat;
+                }
             });
 
-            const scorePct = maxPoints > 0 ? Math.round((earnedPoints / maxPoints) * 100) : 0;
+            // Average satisfaction across evaluated questions for that day (0-100%)
+            const avgSatisfactionPct = evaluatedCount > 0 ? Math.round(totalSatisfactionSum / evaluatedCount) : 0;
             return {
                 totalQuestions: questions.length,
                 answeredCount,
-                earnedPoints,
-                maxPoints,
-                scorePct
+                evaluatedCount,
+                avgSatisfactionPct
+            };
+        }
+
+        function calculateAllTimeSpiritualAvg() {
+            const allDates = Object.keys(appData.spiritualEntries || {});
+            let daysWithEntries = 0;
+            let sumDayAverages = 0;
+
+            allDates.forEach(dStr => {
+                const st = getSpiritualDayStats(dStr);
+                if (st.answeredCount > 0) {
+                    daysWithEntries++;
+                    sumDayAverages += st.avgSatisfactionPct;
+                }
+            });
+
+            return {
+                totalDays: daysWithEntries,
+                overallAvgPct: daysWithEntries > 0 ? Math.round(sumDayAverages / daysWithEntries) : 0
             };
         }
 
@@ -1618,57 +1984,53 @@
             const questions = appData.spiritualQuestions || [];
             const dayEntries = (appData.spiritualEntries && appData.spiritualEntries[selectedDate]) || {};
 
-            // Update tab badge always
-            const todayStats = getSpiritualDayStats(selectedDate);
+            const dayStats = getSpiritualDayStats(selectedDate);
+            const allTimeStats = calculateAllTimeSpiritualAvg();
+
             const tabBadge = document.getElementById('spiritualTabBadge');
             if (tabBadge) {
-                tabBadge.textContent = `${todayStats.answeredCount}/${todayStats.totalQuestions}`;
+                tabBadge.textContent = `${dayStats.answeredCount}/${dayStats.totalQuestions}`;
             }
 
-            // Update Spiritual Overview Card Stats
-            const completionPct = todayStats.totalQuestions > 0
-                ? Math.round((todayStats.answeredCount / todayStats.totalQuestions) * 100)
+            const completionPct = dayStats.totalQuestions > 0
+                ? Math.round((dayStats.answeredCount / dayStats.totalQuestions) * 100)
                 : 0;
-            document.getElementById('spiritualProgressText').textContent = `${todayStats.answeredCount} / ${todayStats.totalQuestions} Questions Answered`;
-            document.getElementById('spiritualScorePercent').textContent = `Self-Eval: ${todayStats.scorePct}%`;
+            document.getElementById('spiritualProgressText').textContent = `${dayStats.answeredCount} / ${dayStats.totalQuestions} Questions Answered`;
+            document.getElementById('spiritualScorePercent').textContent = `Avg Satisfaction: ${dayStats.avgSatisfactionPct}%`;
             document.getElementById('spiritualProgressBar').style.width = `${completionPct}%`;
-            document.getElementById('statTodayScore').textContent = `${todayStats.earnedPoints} / ${todayStats.maxPoints}`;
-
-            // Calculate 7-day average & total logged days
-            let sum7Pct = 0;
-            const last7BarsData = [];
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                const dStr = getDateStr(d);
-                const st = getSpiritualDayStats(dStr);
-                sum7Pct += st.scorePct;
-                last7BarsData.push({
-                    dateStr: dStr,
-                    dayLabel: d.toLocaleDateString('en-US', { weekday: 'short' }),
-                    pct: st.scorePct,
-                    answered: st.answeredCount
-                });
-            }
-            const avg7Pct = Math.round(sum7Pct / 7);
-            document.getElementById('stat7DayAvg').textContent = `${avg7Pct}%`;
-
-            const totalDiaryDays = Object.keys(appData.spiritualEntries || {}).filter(dStr => {
-                return getSpiritualDayStats(dStr).answeredCount > 0;
-            }).length;
-            document.getElementById('statTotalDiaryDays').textContent = `${totalDiaryDays}`;
+            document.getElementById('statTodayScore').textContent = `${dayStats.avgSatisfactionPct}%`;
+            document.getElementById('statOverallAvg').textContent = `${allTimeStats.overallAvgPct}%`;
+            document.getElementById('statTotalDiaryDays').textContent = `${allTimeStats.totalDays}`;
 
             const streak = calculateSpiritualStreak();
             document.getElementById('spiritualStreakBadge').textContent = `🔥 ${streak} Din Streak`;
 
-            // Render 7-Day Evaluation Bar Chart
+            // Rolling 7-day bar chart around selectedDate
+            let windowEndObj = new Date(selectedDate + 'T00:00:00');
+            windowEndObj.setDate(windowEndObj.getDate() + 3);
+            const todayObj = new Date(TODAY_STR + 'T00:00:00');
+            if (windowEndObj > todayObj) windowEndObj = todayObj;
+
+            const rollingBarsData = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(windowEndObj);
+                d.setDate(d.getDate() - i);
+                const dStr = getDateStr(d);
+                const st = getSpiritualDayStats(dStr);
+                rollingBarsData.push({
+                    dateStr: dStr,
+                    dayLabel: d.toLocaleDateString('en-US', { weekday: 'short' }),
+                    pct: st.avgSatisfactionPct
+                });
+            }
+
             const barsContainer = document.getElementById('spiritual7DayBars');
-            barsContainer.innerHTML = last7BarsData.map(item => {
+            barsContainer.innerHTML = rollingBarsData.map(item => {
                 const barHeight = Math.max(8, item.pct);
                 const isSelected = item.dateStr === selectedDate;
                 return `
                     <button type="button" onclick="selectedDate='${item.dateStr}'; renderAll();"
-                        class="flex flex-col items-center justify-end h-full gap-1 group" title="${item.dateStr}: ${item.pct}%">
+                        class="flex flex-col items-center justify-end h-full gap-1 group" title="${item.dateStr}: ${item.pct}% satisfied">
                         <span class="text-[10px] font-bold ${item.pct > 0 ? 'text-indigo-700' : 'text-slatewarm-400'}">${item.pct}%</span>
                         <div class="w-full max-w-[28px] bg-slatewarm-100 rounded-lg h-16 flex items-end overflow-hidden p-0.5 ${isSelected ? 'ring-2 ring-indigo-500' : ''}">
                             <div class="w-full rounded-md transition-all duration-500 ${item.pct >= 70 ? 'bg-indigo-600' : item.pct > 0 ? 'bg-indigo-400' : 'bg-slatewarm-200'}"
@@ -1691,26 +2053,20 @@
             emptyState.classList.add('hidden');
             container.innerHTML = '';
 
-            const ratingLabels = {
-                1: '1 • Shuruat',
-                2: '2 • Thoda Sudhar',
-                3: '3 • Santulit',
-                4: '4 • Achha',
-                5: '5 • Uttam'
-            };
+            const quickPresets = [0, 25, 50, 75, 100];
 
             questions.forEach((q, originalIdx) => {
                 if (selectedSpiritualCategory !== 'ALL' && q.category !== selectedSpiritualCategory) {
                     return;
                 }
 
-                const entry = dayEntries[q.id] || { answer: '', rating: 0 };
-                const currentRating = Number(entry.rating) || 0;
+                const entry = dayEntries[q.id] || { answer: '', satisfaction: 0 };
+                const currentSat = typeof entry.satisfaction === 'number' ? entry.satisfaction : 0;
                 const hasAnswer = entry.answer && entry.answer.trim().length > 0;
 
                 const card = document.createElement('article');
                 card.className = `bg-white rounded-2xl p-4 sm:p-5 border transition shadow-sm space-y-3.5 ${
-                    (hasAnswer && currentRating > 0) ? 'border-indigo-300 ring-1 ring-indigo-500/15' : 'border-slatewarm-200'
+                    (hasAnswer || currentSat > 0) ? 'border-indigo-300 ring-1 ring-indigo-500/15' : 'border-slatewarm-200'
                 }`;
 
                 card.innerHTML = `
@@ -1725,9 +2081,9 @@
                                         ${escapeHTML(q.category)}
                                     </span>
                                 ` : ''}
-                                ${(hasAnswer && currentRating > 0) ? `
+                                ${(hasAnswer || currentSat > 0) ? `
                                     <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                                        <i data-lucide="check" class="w-3 h-3"></i> Evaluated
+                                        <i data-lucide="check" class="w-3 h-3"></i> ${currentSat}% Satisfied
                                     </span>
                                 ` : ''}
                             </div>
@@ -1748,24 +2104,30 @@
                             class="w-full p-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm text-slatewarm-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition resize-y">${escapeHTML(entry.answer || '')}</textarea>
                     </div>
 
-                    <!-- Self-Evaluation Rating Pills (1 to 5) -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slatewarm-500">Self-Evaluation:</span>
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            ${[1, 2, 3, 4, 5].map(score => `
+                    <!-- Easy Percentage Satisfaction Entry (Slider + Quick % Pills) -->
+                    <div class="space-y-2 pt-1 bg-slatewarm-50/80 p-3 rounded-xl border border-slatewarm-200/70">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slatewarm-600">Self-Satisfaction (%):</span>
+                            <span id="satBadge_${q.id}" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white">
+                                ${currentSat}%
+                            </span>
+                        </div>
+                        <input type="range" min="0" max="100" step="5" value="${currentSat}"
+                            oninput="document.getElementById('satBadge_${q.id}').textContent = this.value + '%'"
+                            onchange="setSpiritualSatisfaction('${q.id}', Number(this.value))"
+                            class="w-full accent-indigo-600 cursor-pointer h-2 bg-slatewarm-200 rounded-lg">
+                        <div class="flex items-center justify-between gap-1 pt-0.5">
+                            ${quickPresets.map(pct => `
                                 <button type="button"
-                                    onclick="setSpiritualRating('${q.id}', ${score})"
-                                    class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
-                                        currentRating === score
-                                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
-                                            : 'bg-slatewarm-50 hover:bg-indigo-50 border-slatewarm-200 text-slatewarm-600'
+                                    onclick="setSpiritualSatisfaction('${q.id}', ${pct})"
+                                    class="flex-1 py-1 rounded-lg text-[11px] font-bold border transition ${
+                                        currentSat === pct
+                                            ? 'bg-indigo-600 border-indigo-600 text-white'
+                                            : 'bg-white hover:bg-indigo-50 border-slatewarm-200 text-slatewarm-600'
                                     }">
-                                    ${score}
+                                    ${pct}%
                                 </button>
                             `).join('')}
-                            <span class="text-[11px] font-semibold text-indigo-700 ml-1">
-                                ${currentRating > 0 ? ratingLabels[currentRating] : 'Rate karein'}
-                            </span>
                         </div>
                     </div>
                 `;
@@ -1780,7 +2142,7 @@
             if (!appData.spiritualEntries) appData.spiritualEntries = {};
             if (!appData.spiritualEntries[selectedDate]) appData.spiritualEntries[selectedDate] = {};
             if (!appData.spiritualEntries[selectedDate][questionId]) {
-                appData.spiritualEntries[selectedDate][questionId] = { answer: '', rating: 0 };
+                appData.spiritualEntries[selectedDate][questionId] = { answer: '', satisfaction: 0 };
             }
             appData.spiritualEntries[selectedDate][questionId].answer = answerText.trim();
             renderAll();
@@ -1788,16 +2150,124 @@
             showToast('Spiritual diary answer save ho gaya ✨', '📖');
         }
 
-        async function setSpiritualRating(questionId, score) {
+        async function setSpiritualSatisfaction(questionId, pctVal) {
             if (!appData.spiritualEntries) appData.spiritualEntries = {};
             if (!appData.spiritualEntries[selectedDate]) appData.spiritualEntries[selectedDate] = {};
             if (!appData.spiritualEntries[selectedDate][questionId]) {
-                appData.spiritualEntries[selectedDate][questionId] = { answer: '', rating: 0 };
+                appData.spiritualEntries[selectedDate][questionId] = { answer: '', satisfaction: 0 };
             }
-            const curr = appData.spiritualEntries[selectedDate][questionId].rating;
-            appData.spiritualEntries[selectedDate][questionId].rating = (curr === score) ? 0 : score;
+            appData.spiritualEntries[selectedDate][questionId].satisfaction = Math.max(0, Math.min(100, Number(pctVal) || 0));
             renderAll();
             await saveAppData(true);
+        }
+
+        // All-Dates Spiritual History Modal (See every date's text & satisfaction in one place)
+        function openSpiritualHistoryModal() {
+            document.getElementById('spiritualHistorySearchInput').value = '';
+            renderSpiritualHistoryModalContent();
+            document.getElementById('spiritualHistoryModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSpiritualHistoryModal() {
+            document.getElementById('spiritualHistoryModal').classList.add('hidden');
+        }
+
+        function renderSpiritualHistoryModalContent() {
+            const listEl = document.getElementById('spiritualHistoryModalList');
+            const badgeEl = document.getElementById('historyModalSummaryBadge');
+            const query = (document.getElementById('spiritualHistorySearchInput').value || '').trim().toLowerCase();
+
+            const questionsMap = {};
+            (appData.spiritualQuestions || []).forEach((q, idx) => {
+                questionsMap[q.id] = { ...q, num: idx + 1 };
+            });
+
+            const sortedDates = Object.keys(appData.spiritualEntries || {})
+                .sort((a, b) => b.localeCompare(a));
+
+            let matchedBlocksHTML = '';
+            let totalEntriesShown = 0;
+
+            sortedDates.forEach(dStr => {
+                const dayEntries = appData.spiritualEntries[dStr] || {};
+                const items = [];
+
+                Object.keys(dayEntries).forEach(qId => {
+                    const entry = dayEntries[qId];
+                    if (!entry) return;
+                    const ans = (entry.answer || '').trim();
+                    const sat = typeof entry.satisfaction === 'number' ? entry.satisfaction : 0;
+                    if (!ans && sat === 0) return;
+
+                    const qObj = questionsMap[qId] || { question: 'Archived Question', category: '', num: '?' };
+                    if (query) {
+                        const haystack = `${dStr} ${qObj.question} ${qObj.category} ${ans}`.toLowerCase();
+                        if (!haystack.includes(query)) return;
+                    }
+
+                    items.push({ qObj, ans, sat });
+                });
+
+                if (items.length === 0) return;
+                totalEntriesShown += items.length;
+
+                const dayStats = getSpiritualDayStats(dStr);
+                const formattedDate = new Date(dStr + 'T00:00:00').toLocaleDateString('en-IN', {
+                    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+                });
+
+                matchedBlocksHTML += `
+                    <div class="rounded-2xl border border-slatewarm-200 bg-slatewarm-50/60 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-indigo-50/90 border-b border-indigo-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-display font-bold text-xs sm:text-sm text-indigo-950">${formattedDate}</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">
+                                    Avg: ${dayStats.avgSatisfactionPct}%
+                                </span>
+                            </div>
+                            <button type="button" onclick="selectedDate='${dStr}'; closeSpiritualHistoryModal(); renderAll();"
+                                class="text-[11px] font-bold text-indigo-700 hover:underline">
+                                Open Date →
+                            </button>
+                        </div>
+                        <div class="p-3.5 space-y-2.5">
+                            ${items.map(it => `
+                                <div class="p-3 rounded-xl bg-white border border-slatewarm-200/80 space-y-1">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <p class="text-xs font-bold text-slatewarm-800">
+                                            <span class="text-indigo-700">Q${it.qObj.num}.</span> ${escapeHTML(it.qObj.question)}
+                                        </p>
+                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                            ${it.sat}%
+                                        </span>
+                                    </div>
+                                    ${it.ans ? `
+                                        <p class="text-xs text-slatewarm-600 whitespace-pre-line bg-slatewarm-50 p-2 rounded-lg border border-slatewarm-100">
+                                            ${escapeHTML(it.ans)}
+                                        </p>
+                                    ` : `
+                                        <p class="text-[11px] italic text-slatewarm-400">Sirf satisfaction % mark kiya gaya (koi text note nahi).</p>
+                                    `}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            badgeEl.textContent = `${totalEntriesShown} Logged Answers`;
+
+            if (!matchedBlocksHTML) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 space-y-2">
+                        <p class="text-sm font-bold text-slatewarm-700">Koi Spiritual Diary entry nahi mili</p>
+                        <p class="text-xs text-slatewarm-500">Jab aap kisi bhi date mein answers ya satisfaction % bharenge, woh sab yahan date-wise dikhenge.</p>
+                    </div>
+                `;
+            } else {
+                listEl.innerHTML = matchedBlocksHTML;
+            }
         }
 
         function openSpiritualQuestionModal() {
@@ -1901,6 +2371,7 @@
             const titleInput = document.getElementById('habitTitleInput');
             const iconInput = document.getElementById('habitIconInput');
             const triggerInput = document.getElementById('habitTriggerInput');
+            const overnightInput = document.getElementById('habitOvernightInput');
             const stepsBuilder = document.getElementById('microStepsBuilder');
 
             stepsBuilder.innerHTML = '';
@@ -1913,16 +2384,17 @@
                 titleInput.value = habit.title;
                 iconInput.value = habit.icon || '🎯';
                 triggerInput.value = habit.trigger || '';
-                habit.steps.forEach(s => addStepInputField(s.text, s.id));
+                overnightInput.checked = Boolean(habit.overnight);
+                habit.steps.forEach(s => addStepInputField(s.text, s.id, s.slot || 'any'));
             } else {
                 titleEl.textContent = 'Nayi Aadat Jodein';
                 editIdInput.value = '';
                 titleInput.value = '';
                 iconInput.value = '💪';
                 triggerInput.value = '';
-                // Pre-fill 2 empty micro-habit slots
-                addStepInputField('');
-                addStepInputField('');
+                overnightInput.checked = false;
+                addStepInputField('', '', 'any');
+                addStepInputField('', '', 'any');
             }
 
             modal.classList.remove('hidden');
@@ -1934,20 +2406,25 @@
             document.getElementById('habitModal').classList.add('hidden');
         }
 
-        function addStepInputField(value = '', existingId = '') {
+        function addStepInputField(value = '', existingId = '', slot = 'any') {
             const container = document.getElementById('microStepsBuilder');
             const stepCount = container.children.length + 1;
             const row = document.createElement('div');
-            row.className = 'flex items-center gap-2 step-input-row';
+            row.className = 'flex items-center gap-1.5 step-input-row';
             row.dataset.stepId = existingId || ('step_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
 
             row.innerHTML = `
                 <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-bold flex items-center justify-center shrink-0 step-num">
                     ${stepCount}
                 </span>
-                <input type="text" value="${escapeHTML(value)}" required placeholder="Chhota kadam (Jaise: 1 glass paani peena)"
-                    class="flex-1 h-10 px-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
-                <button type="button" onclick="removeStepInputField(this)" class="p-2 rounded-xl hover:bg-red-50 text-slatewarm-400 hover:text-red-500 transition" title="Step Hatayein">
+                <select class="step-slot-select h-10 px-2 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs font-semibold text-slatewarm-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="any" ${slot === 'any' ? 'selected' : ''}>Any</option>
+                    <option value="night" ${slot === 'night' ? 'selected' : ''}>🌙 Night</option>
+                    <option value="morning" ${slot === 'morning' ? 'selected' : ''}>☀️ Morning</option>
+                </select>
+                <input type="text" value="${escapeHTML(value)}" required placeholder="Chhota kadam (Jaise: Shoes ready rakhna)"
+                    class="flex-1 min-w-0 h-10 px-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                <button type="button" onclick="removeStepInputField(this)" class="p-2 rounded-xl hover:bg-red-50 text-slatewarm-400 hover:text-red-500 transition shrink-0" title="Step Hatayein">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             `;
@@ -1979,15 +2456,18 @@
             const title = document.getElementById('habitTitleInput').value.trim();
             const icon = document.getElementById('habitIconInput').value;
             const trigger = document.getElementById('habitTriggerInput').value.trim();
+            const overnight = document.getElementById('habitOvernightInput').checked;
 
             const stepRows = document.querySelectorAll('#microStepsBuilder .step-input-row');
             const steps = [];
             stepRows.forEach(row => {
                 const text = row.querySelector('input').value.trim();
+                const slot = row.querySelector('.step-slot-select').value || 'any';
                 if (text) {
                     steps.push({
                         id: row.dataset.stepId,
-                        text
+                        text,
+                        slot
                     });
                 }
             });
@@ -2000,7 +2480,7 @@
             if (editId) {
                 const idx = appData.habits.findIndex(h => h.id === editId);
                 if (idx > -1) {
-                    appData.habits[idx] = { ...appData.habits[idx], title, icon, trigger, steps };
+                    appData.habits[idx] = { ...appData.habits[idx], title, icon, trigger, overnight, steps };
                 }
                 showToast('Aadat update ho gayi!', '✨');
             } else {
@@ -2009,11 +2489,13 @@
                     title,
                     icon,
                     trigger,
+                    overnight,
                     steps
                 });
                 showToast('Nayi habit chain jud gayi!', '🎉');
             }
 
+            appData = ensureAppDataSchema(appData);
             closeHabitModal();
             renderAll();
             await saveAppData(true);
@@ -2029,6 +2511,7 @@
             document.getElementById('confirmActionBtn').onclick = async () => {
                 if (habitToDeleteId) {
                     appData.habits = appData.habits.filter(h => h.id !== habitToDeleteId);
+                    appData = ensureAppDataSchema(appData);
                     renderAll();
                     await saveAppData(true);
                     showToast('Aadat delete kar di gayi.', '🗑️');
@@ -2134,7 +2617,6 @@
             if (branchRes.ok) return true;
 
             if (branchRes.status === 404) {
-                // Fetch repo info to get default branch SHA
                 const repoRes = await fetch(`https://api.github.com/repos/${repo}`, { headers });
                 if (!repoRes.ok) throw new Error(`Repo nahi mili (${repoRes.status})`);
                 const repoInfo = await repoRes.json();
@@ -2145,7 +2627,6 @@
                 const defaultRef = await defaultRefRes.json();
                 const baseSha = defaultRef.object.sha;
 
-                // Create isolated `data` branch
                 const createRefRes = await fetch(`https://api.github.com/repos/${repo}/git/refs`, {
                     method: 'POST',
                     headers: { ...headers, 'Content-Type': 'application/json' },
@@ -2183,7 +2664,6 @@
                 });
 
                 if (res.status === 404) {
-                    // File does not exist yet on data branch -> push current local encrypted data if unlocked
                     isSyncingNow = false;
                     if (isVaultUnlocked) {
                         await autoPushToDataBranch(silent);
@@ -2196,7 +2676,6 @@
                 const fileData = await res.json();
                 const remoteEnvelope = JSON.parse(base64ToUtf8(fileData.content));
 
-                // If vault is locked (e.g., fresh device), store encrypted envelope locally so user can unlock it!
                 if (!isVaultUnlocked) {
                     if (isEncryptedEnvelope(remoteEnvelope)) {
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteEnvelope));
@@ -2209,7 +2688,6 @@
                     return;
                 }
 
-                // Vault is unlocked -> decrypt remote and compare timestamps
                 const remoteDecrypted = isEncryptedEnvelope(remoteEnvelope)
                     ? await decryptPayload(remoteEnvelope, activeMasterPassword)
                     : remoteEnvelope;
@@ -2220,7 +2698,7 @@
 
                     if (remoteTime > localTime) {
                         appData = ensureAppDataSchema(remoteDecrypted);
-                        await saveAppData(false); // Re-encrypt & save locally without re-triggering push
+                        await saveAppData(false);
                         renderAll();
                         if (!silent) showToast(`"${branch}" branch se latest encrypted data sync ho gaya!`, '☁️');
                     } else if (localTime > remoteTime || !isEncryptedEnvelope(remoteEnvelope)) {
@@ -2272,7 +2750,6 @@
                     'Content-Type': 'application/json'
                 };
 
-                // Get current file SHA on `data` branch if it exists
                 let existingSha = null;
                 const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/${DATA_FILE_PATH}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
                     headers: {
@@ -2401,7 +2878,6 @@
                         }
                         appData = ensureAppDataSchema(decrypted);
                     } else {
-                        // Legacy plain JSON backup restore
                         if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
                             throw new Error('Invalid JSON structure');
                         }
@@ -2467,14 +2943,19 @@
             if (isVaultUnlocked) autoPullFromDataBranch(true);
         });
 
-        window.onload = function() {
+        window.onload = async function() {
             initVaultGateUI();
             updateSyncStatusUI();
             lucide.createIcons();
-            setTimeout(() => {
-                const pwdInp = document.getElementById('masterPwdInput');
-                if (pwdInp) pwdInp.focus();
-            }, 100);
+
+            // Auto-unlock if user already entered password within last 24 hours of activity
+            const autoUnlocked = await tryAutoRestoreSessionOnBoot();
+            if (!autoUnlocked) {
+                setTimeout(() => {
+                    const pwdInp = document.getElementById('masterPwdInput');
+                    if (pwdInp) pwdInp.focus();
+                }, 100);
+            }
         };
     </script>
 </body>
