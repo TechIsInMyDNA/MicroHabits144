@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Micro Habits 144 — Micro Habits Chain Tracker & Spiritual Diary</title>
+    <title>Micro Habits 144 — Habit Chains, Spiritual Diary & Saiyan Workout</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -183,6 +183,10 @@
                     <i data-lucide="list-plus" class="w-4 h-4"></i>
                     <span>Questions</span>
                 </button>
+                <button onclick="openWorkoutItemModal()" id="headerAddWorkoutBtn" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-600 hover:bg-orange-700 text-white shadow-sm shadow-orange-600/20 transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Add Exercise</span>
+                </button>
             </div>
         </div>
     </header>
@@ -190,18 +194,23 @@
     <!-- Main Container -->
     <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-        <!-- Section Switcher Tabs (Habit Chains vs Spiritual Diary) -->
-        <div class="bg-white p-1.5 rounded-2xl border border-slatewarm-200 shadow-2xs grid grid-cols-2 gap-1.5">
+        <!-- Section Switcher Tabs (Habit Chains vs Spiritual Diary vs Workout & Diet) -->
+        <div class="bg-white p-1.5 rounded-2xl border border-slatewarm-200 shadow-2xs grid grid-cols-3 gap-1.5">
             <button type="button" onclick="switchActiveTab('habits')" id="tabBtnHabits"
-                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition">
-                <i data-lucide="link" class="w-4 h-4"></i>
-                <span>Habit Chains & ₹1</span>
+                class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition">
+                <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">Habit Chains</span>
             </button>
             <button type="button" onclick="switchActiveTab('spiritual')" id="tabBtnSpiritual"
-                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition">
-                <i data-lucide="book-open-check" class="w-4 h-4 text-indigo-600"></i>
-                <span>Spiritual Diary</span>
-                <span id="spiritualTabBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0/27</span>
+                class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition">
+                <i data-lucide="book-open-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                <span class="truncate">Spiritual</span>
+                <span id="spiritualTabBadge" class="hidden sm:inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0/27</span>
+            </button>
+            <button type="button" onclick="switchActiveTab('workout')" id="tabBtnWorkout"
+                class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition">
+                <i data-lucide="dumbbell" class="w-4 h-4 text-orange-600 shrink-0"></i>
+                <span class="truncate">Workout & Diet</span>
             </button>
         </div>
 
@@ -258,7 +267,7 @@
                         </div>
                         <div>
                             <p class="text-xs font-bold text-slatewarm-800">Micro-Habit Savings Gullak</p>
-                            <p class="text-[11px] text-slatewarm-500">Har micro habit poori = ₹1 reward</p>
+                            <p class="text-[11px] text-slatewarm-500">Har micro habit / rep / meal = ₹1</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -303,6 +312,35 @@
                     <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-100">
                         <span class="block text-[10px] font-bold uppercase text-amber-700">Total Diary Days</span>
                         <span class="font-display font-extrabold text-sm text-amber-900" id="statTotalDiaryDays">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WORKOUT & DIET OVERVIEW SUB-BAR (Visible in Workout & Diet Tab) -->
+            <div id="workoutOverviewBlock" class="hidden space-y-3 pt-1">
+                <div class="flex justify-between items-center text-xs font-medium">
+                    <span class="text-slatewarm-600" id="workoutProgressText">0 / 0 Exercises & Meals Done</span>
+                    <span class="font-bold text-orange-700" id="workoutProgressPercent">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
+                    <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Unified ₹1 Gullak Mirror + Bulk Save inside Workout Tab -->
+                <div class="pt-2.5 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-1 rounded-lg bg-orange-50 border border-orange-200 text-orange-800 text-[11px] font-bold">
+                            🔥 80-Day Saiyan Plan (3 Dec – 20 Feb)
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-brand-800 bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-200" id="workoutTotalSavedDisplay">Saved: ₹0</span>
+                        <span class="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200" id="workoutPendingSaveDisplay">Baaki: ₹0</span>
+                        <button type="button" id="workoutBulkSaveBtn" onclick="bulkSaveAllPendingRupees()"
+                            class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                            <span id="workoutBulkSaveText">Bulk Save</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -407,6 +445,114 @@
             </section>
         </div>
 
+        <!-- ========================================== -->
+        <!-- VIEW 3: VEGETA SAIYAN WORKOUT & DIET PLAN  -->
+        <!-- ========================================== -->
+        <div id="workoutViewWrapper" class="hidden space-y-5">
+
+            <!-- Phase Selector & Action Buttons -->
+            <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slatewarm-900">⚡ Vegeta Saiyan Transformation</h3>
+                        <p class="text-xs text-slatewarm-500">3 Days/Week (Mon, Wed, Fri) • Har Exercise / Diet = ₹1 Save</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openWorkoutItemModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Exercise
+                        </button>
+                        <button type="button" onclick="openDietItemModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Diet Meal
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Phase Switcher Pills -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="selectWorkoutPhase('phase1')" id="phaseBtn_phase1"
+                        class="p-2.5 rounded-xl border text-left transition">
+                        <span class="block text-[10px] font-extrabold uppercase">🟢 Phase 1</span>
+                        <span class="block text-xs font-bold">Foundation</span>
+                        <span class="block text-[10px] opacity-80">4 Dec – 27 Dec</span>
+                    </button>
+                    <button type="button" onclick="selectWorkoutPhase('phase2')" id="phaseBtn_phase2"
+                        class="p-2.5 rounded-xl border text-left transition">
+                        <span class="block text-[10px] font-extrabold uppercase">🟡 Phase 2</span>
+                        <span class="block text-xs font-bold">Saiyan Awakening</span>
+                        <span class="block text-[10px] opacity-80">28 Dec – 24 Jan</span>
+                    </button>
+                    <button type="button" onclick="selectWorkoutPhase('phase3')" id="phaseBtn_phase3"
+                        class="p-2.5 rounded-xl border text-left transition">
+                        <span class="block text-[10px] font-extrabold uppercase">🔴 Phase 3</span>
+                        <span class="block text-xs font-bold">Super Saiyan</span>
+                        <span class="block text-[10px] opacity-80">25 Jan – 20 Feb</span>
+                    </button>
+                </div>
+                <p id="activePhaseGoalText" class="text-xs text-slatewarm-600 bg-slatewarm-50 px-3 py-2 rounded-xl border border-slatewarm-200/80"></p>
+            </section>
+
+            <!-- Exercises List for Selected Phase -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <h4 class="font-display font-bold text-sm text-slatewarm-800">💪 Workout Exercises & Rep Tracker</h4>
+                    <span class="text-xs font-bold text-orange-700" id="workoutExCountBadge">0/0 Done</span>
+                </div>
+                <div id="workoutExercisesContainer" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Weekly Progress Tracker Table (W1–W12) -->
+            <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-3">
+                <div>
+                    <h4 class="font-display font-bold text-sm text-slatewarm-900">📋 Weekly Progress Tracker (W1–W12)</h4>
+                    <p class="text-[11px] text-slatewarm-500">Har hafte check karein: Kya pichle hafte se 1–2 reps zyada hue?</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slatewarm-200 text-slatewarm-500 text-[11px]">
+                                <th class="py-2 pr-2">Week</th>
+                                <th class="py-2 pr-2">Dates</th>
+                                <th class="py-2 pr-2">Push-up</th>
+                                <th class="py-2 pr-2">Red/Green</th>
+                                <th class="py-2 pr-2">Blue/Yellow</th>
+                                <th class="py-2 pr-2">Plank</th>
+                                <th class="py-2 text-center">Done</th>
+                            </tr>
+                        </thead>
+                        <tbody id="weeklyTrackerTableBody" class="divide-y divide-slatewarm-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Skinny-to-Strong Indian Diet Plan (Daily) -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <div>
+                        <h4 class="font-display font-bold text-sm text-slatewarm-800">🍚 Skinny-to-Strong Indian Diet Plan (Daily)</h4>
+                        <p class="text-[11px] text-slatewarm-500">Har meal tick karne par ₹1 Gullak mein add hoga</p>
+                    </div>
+                    <span class="text-xs font-bold text-emerald-700" id="dietCountBadge">0/0 Meals</span>
+                </div>
+                <div id="dietItemsContainer" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- 3 Golden Rules Card -->
+            <section class="bg-amber-50/80 rounded-2xl p-4 border border-amber-200/80 space-y-2">
+                <h4 class="font-display font-bold text-sm text-amber-950">🏆 3 Golden Rules</h4>
+                <ul class="text-xs text-amber-900 space-y-1.5 list-disc pl-4">
+                    <li><strong>Paani:</strong> Din bhar mein 3–4 Litre paani piyo.</li>
+                    <li><strong>Neend:</strong> Kam se kam 7–8 ghante ki neend lo (muscle workout ke baad sote waqt banta hai).</li>
+                    <li><strong>Consistency:</strong> Agar kisi din workout miss ho jaye, toh agle din kar lena—par chhodna mat. 20 Feb tak fark khud dikhega!</li>
+                </ul>
+            </section>
+        </div>
+
     </main>
 
     <!-- Footer -->
@@ -508,7 +654,6 @@
             </div>
 
             <div class="p-5 overflow-y-auto space-y-4 flex-1">
-                <!-- Add New Question Form -->
                 <form onsubmit="addSpiritualQuestion(event)" class="space-y-2.5 bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-200/80">
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-800">Naya Question Jodein</label>
                     <input type="text" id="newSpiritualQuestionInput" required placeholder="Jaise: How much time did I spend in self-study today?"
@@ -523,7 +668,6 @@
                     </div>
                 </form>
 
-                <!-- Existing Questions List -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-slatewarm-500">Aapke Current Questions (<span id="manageQuestionsCount">0</span>)</label>
@@ -532,9 +676,7 @@
                             Reset to 27 Default
                         </button>
                     </div>
-                    <div id="manageSpiritualQuestionsList" class="space-y-2">
-                        <!-- Populated by JS -->
-                    </div>
+                    <div id="manageSpiritualQuestionsList" class="space-y-2"></div>
                 </div>
             </div>
 
@@ -567,15 +709,71 @@
                 <span class="text-xs font-bold text-indigo-700" id="historyModalSummaryBadge">0 Entries</span>
             </div>
 
-            <div id="spiritualHistoryModalList" class="p-5 overflow-y-auto space-y-4 flex-1">
-                <!-- Populated dynamically by JS -->
-            </div>
+            <div id="spiritualHistoryModalList" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
 
             <div class="px-5 py-3.5 border-t border-slatewarm-100 bg-slatewarm-50 flex justify-end">
                 <button type="button" onclick="closeSpiritualHistoryModal()" class="px-5 py-2.5 rounded-xl bg-slatewarm-900 hover:bg-slatewarm-800 text-white text-xs font-semibold transition">
                     Close
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- MODAL 1D: Add / Edit Workout Exercise               -->
+    <!-- =================================================== -->
+    <div id="workoutItemModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slatewarm-200 overflow-hidden animate-pop">
+            <div class="px-5 py-4 border-b border-slatewarm-100 flex items-center justify-between">
+                <h3 class="font-display font-bold text-lg text-slatewarm-900" id="workoutModalTitle">Add Workout Exercise</h3>
+                <button onclick="closeWorkoutItemModal()" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveWorkoutItemForm(event)" class="p-5 space-y-4">
+                <input type="hidden" id="editWorkoutExId">
+                <div>
+                    <label class="block text-xs font-bold text-slatewarm-600 mb-1">Exercise Name</label>
+                    <input type="text" id="workoutExNameInput" required placeholder="e.g. Red (Chest) & Green (Triceps)" class="w-full h-10 px-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slatewarm-600 mb-1">Target Sets × Reps / Time</label>
+                    <input type="text" id="workoutExTargetInput" required placeholder="e.g. 3 Sets × 8–12 reps" class="w-full h-10 px-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeWorkoutItemModal()" class="flex-1 py-2.5 rounded-xl bg-slatewarm-100 text-slatewarm-700 text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold">Save Exercise</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- MODAL 1E: Add / Edit Diet Meal Item                 -->
+    <!-- =================================================== -->
+    <div id="dietItemModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slatewarm-200 overflow-hidden animate-pop">
+            <div class="px-5 py-4 border-b border-slatewarm-100 flex items-center justify-between">
+                <h3 class="font-display font-bold text-lg text-slatewarm-900" id="dietModalTitle">Add Diet Meal</h3>
+                <button onclick="closeDietItemModal()" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveDietItemForm(event)" class="p-5 space-y-4">
+                <input type="hidden" id="editDietItemId">
+                <div>
+                    <label class="block text-xs font-bold text-slatewarm-600 mb-1">Meal Slot / Title</label>
+                    <input type="text" id="dietTitleInput" required placeholder="e.g. 💪 Post-Workout" class="w-full h-10 px-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slatewarm-600 mb-1">Meal Details</label>
+                    <textarea id="dietDetailsInput" rows="3" required placeholder="e.g. 50g Soya Chunks ya 100g Paneer + 1 glass doodh" class="w-full p-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeDietItemModal()" class="flex-1 py-2.5 rounded-xl bg-slatewarm-100 text-slatewarm-700 text-xs font-semibold">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save Meal</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -600,7 +798,6 @@
             </div>
 
             <div class="p-5 overflow-y-auto space-y-5">
-                <!-- Section A: GitHub Repo Data Branch Auto-Sync -->
                 <div class="space-y-3 bg-slatewarm-50 p-4 rounded-2xl border border-slatewarm-200">
                     <div class="flex items-center justify-between">
                         <h4 class="text-sm font-bold text-slatewarm-900 flex items-center gap-1.5">
@@ -645,7 +842,6 @@
                     </div>
                 </div>
 
-                <!-- Section B: Change Master Password -->
                 <div id="changePwdSection" class="space-y-2.5 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200/80">
                     <h4 class="text-sm font-bold text-slatewarm-900 flex items-center gap-1.5">
                         <i data-lucide="key-round" class="w-4 h-4 text-emerald-700"></i>
@@ -662,7 +858,6 @@
                     </div>
                 </div>
 
-                <!-- Section C: Instant Offline Encrypted JSON Backup -->
                 <div class="space-y-3">
                     <h4 class="text-sm font-bold text-slatewarm-900">Encrypted File Backup (.JSON)</h4>
                     <p class="text-xs text-slatewarm-500">
@@ -684,7 +879,7 @@
         </div>
     </div>
 
-    <!-- Custom Confirmation Modal (No native confirm/alert) -->
+    <!-- Custom Confirmation Modal -->
     <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl border border-slatewarm-200 space-y-4 animate-pop">
             <div class="flex items-center gap-3">
@@ -720,7 +915,7 @@
         // ==========================================
         const PBKDF2_ITERATIONS = 600000;
         const SESSION_KEY = 'micro_habits_144_active_session_v1';
-        const INACTIVITY_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours of inactivity
+        const INACTIVITY_TIMEOUT_MS = 24 * 60 * 60 * 1000;
 
         let activeMasterPassword = null;
         let isVaultUnlocked = false;
@@ -777,19 +972,16 @@
         function recordUserActivity() {
             if (!isVaultUnlocked || !activeMasterPassword) return;
             const now = Date.now();
-            // Throttle localStorage write to once every 15 seconds while active
             if (now - lastActivityTouchWrite > 15000) {
                 lastActivityTouchWrite = now;
                 saveUnlockedSession(activeMasterPassword);
             }
         }
 
-        // Track user interactions to keep 24h inactivity timer fresh
         ['click', 'keydown', 'touchstart', 'scroll', 'input'].forEach(evtName => {
             window.addEventListener(evtName, recordUserActivity, { passive: true });
         });
 
-        // Periodically check if 24 hours of inactivity passed while tab stayed open
         setInterval(() => {
             if (isVaultUnlocked && !getValidStoredSessionPassword()) {
                 lockVaultNow(true);
@@ -842,9 +1034,7 @@
         }
 
         async function decryptPayload(envelope, password) {
-            if (!envelope || !envelope.encrypted) {
-                return envelope; // Legacy unencrypted object
-            }
+            if (!envelope || !envelope.encrypted) return envelope;
             const salt = b64ToBuf(envelope.salt);
             const iv = b64ToBuf(envelope.iv);
             const cipherBytes = b64ToBuf(envelope.ciphertext);
@@ -870,14 +1060,13 @@
         }
 
         // ==========================================
-        // 1. STATE & DEFAULT DATA (WITH 27 SPIRITUAL DIARY QUESTIONS)
+        // 1. STATE & DEFAULT DATA (HABITS + 27 SPIRITUAL + 80-DAY VEGETA WORKOUT & DIET)
         // ==========================================
         const STORAGE_KEY = 'micro_habits_144_data_v1';
         const LEGACY_STORAGE_KEY = 'chhoti_aadatein_data_v1';
         const SYNC_CONFIG_KEY = 'micro_habits_144_branch_sync_v1';
         const DATA_FILE_PATH = 'micro-habits-144-data.json';
 
-        // Get local YYYY-MM-DD string safely
         function getDateStr(dateObj = new Date()) {
             const year = dateObj.getFullYear();
             const month = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -887,10 +1076,10 @@
 
         const TODAY_STR = getDateStr(new Date());
         let selectedDate = TODAY_STR;
-        let activeTab = 'habits'; // 'habits' | 'spiritual'
+        let activeTab = 'habits'; // 'habits' | 'spiritual' | 'workout'
         let selectedSpiritualCategory = 'ALL';
+        let activeWorkoutPhase = 'phase1';
 
-        // Complete 27 Spiritual Diary Questions (Embedded from Spiritual Diary Form)
         const DEFAULT_SPIRITUAL_QUESTIONS = [
             { id: 'sd_1', question: 'When did you get up from bed ?', category: 'Routine & Sleep' },
             { id: 'sd_2', question: 'How many hours did you sleep ?', category: 'Routine & Sleep' },
@@ -921,7 +1110,55 @@
             { id: 'sd_27', question: 'When did you go to bed ?', category: 'Routine & Sleep' }
         ];
 
-        // Clean default data (no pre-ticked step so ₹1 Gullak starts accurately at ₹0)
+        const PHASE_META = {
+            phase1: 'Goal: Sahi form seekhna aur joints ko strong karna. Agar full push-up na ho, toh Knee Push-ups karo. Rest: 90 sec.',
+            phase2: 'Goal: Knee push-ups se Full Push-ups par shift hona (pehle 3–4 full karo, baki knee par complete karo). Rest: 60–75 sec.',
+            phase3: 'Goal: Full control, slow movement (2 sec neeche, 1 sec upar), aur maximum stamina. Rest: 60 sec.'
+        };
+
+        const DEFAULT_WORKOUT_PLAN = {
+            phase1: [
+                { id: 'p1_ex1', name: 'Red (Chest) & Green (Triceps)', target: '3 Sets × 5–8 reps' },
+                { id: 'p1_ex2', name: 'Blue (Shoulders) & Yellow (Back)', target: '3 Sets × 5–6 reps' },
+                { id: 'p1_ex3', name: 'Superman Hold', target: '3 Sets × 20 sec' },
+                { id: 'p1_ex4', name: 'Squats & Lunges', target: 'Squats 3×12 | Lunges 3×8/leg' },
+                { id: 'p1_ex5', name: 'Plank & Leg Raises', target: 'Plank 3×25s | Leg Raises 3×8' }
+            ],
+            phase2: [
+                { id: 'p2_ex1', name: 'Red (Chest) & Green (Triceps)', target: '3 Sets × 8–12 reps' },
+                { id: 'p2_ex2', name: 'Blue (Shoulders) & Yellow (Back)', target: '3 Sets × 8–10 reps' },
+                { id: 'p2_ex3', name: 'Superman Hold', target: '3 Sets × 30 sec' },
+                { id: 'p2_ex4', name: 'Squats & Lunges', target: 'Squats 3×15–18 | Lunges 3×10/leg' },
+                { id: 'p2_ex5', name: 'Plank & Leg Raises', target: 'Plank 3×35–40s | Leg Raises 3×12' }
+            ],
+            phase3: [
+                { id: 'p3_ex1', name: 'Red (Chest) & Green (Triceps)', target: '4 Sets × 12–15 Full reps' },
+                { id: 'p3_ex2', name: 'Blue (Shoulders) & Yellow (Back)', target: '3 Sets × 10–12 Full reps' },
+                { id: 'p3_ex3', name: 'Superman Hold', target: '3 Sets × 40–45 sec' },
+                { id: 'p3_ex4', name: 'Jump / Slow Squats & Lunges', target: 'Squats 4×15–20 | Lunges 3×12/leg' },
+                { id: 'p3_ex5', name: 'Plank & Leg Raises', target: 'Plank 3×45–60s | Leg Raises 3×15' }
+            ]
+        };
+
+        const DEFAULT_WEEKLY_TRACKER = [
+            { id: 'w1_2', week: 'W1–W2', dates: 'Dec 4 – Dec 13', pushupType: 'Knee', redGreen: '5–6 reps', blueYellow: '5 reps', plank: '20–25s', done: false },
+            { id: 'w3_4', week: 'W3–W4', dates: 'Dec 14 – Dec 27', pushupType: 'Knee', redGreen: '7–8 reps', blueYellow: '6–7 reps', plank: '30s', done: false },
+            { id: 'w5_6', week: 'W5–W6', dates: 'Dec 28 – Jan 10', pushupType: 'Mix (Full + Knee)', redGreen: '8–10 reps', blueYellow: '7–8 reps', plank: '35s', done: false },
+            { id: 'w7_8', week: 'W7–W8', dates: 'Jan 11 – Jan 24', pushupType: 'Full Push-ups', redGreen: '10–12 reps', blueYellow: '9–10 reps', plank: '40s', done: false },
+            { id: 'w9_10', week: 'W9–W10', dates: 'Jan 25 – Feb 7', pushupType: 'Full (Slow)', redGreen: '12–14 reps', blueYellow: '10–11 reps', plank: '50s', done: false },
+            { id: 'w11_12', week: 'W11–W12', dates: 'Feb 8 – Feb 20', pushupType: 'Full (4 Sets)', redGreen: '15+ reps', blueYellow: '12+ reps', plank: '60s', done: false }
+        ];
+
+        const DEFAULT_DIET_ITEMS = [
+            { id: 'diet_1', title: '🌅 Subah Uthkar (Empty Stomach)', details: '1 glass paani + 5–6 bhige hue badam (soaked almonds) + 2 khajoor (dates).' },
+            { id: 'diet_2', title: '🍳 Breakfast (Heavy & Energy)', details: 'Option 1: 2–3 Roti + Sabzi/Dal + 1 bowl Dahi + 1 glass doodh. Option 2: 1 bowl Oats/Daliya + 1 Banana + 1 tbsp Peanut Butter (ya 2–3 boiled eggs).' },
+            { id: 'diet_3', title: '🍛 Lunch (1–2 PM)', details: '2–3 Roti + 1 bada katori Dal (thick) + Chawal + Sabzi + 1 bowl Dahi/Chaas + Salad.' },
+            { id: 'diet_4', title: '⚡ Pre-Workout (45 min pehle)', details: '1–2 Bananas (ya 1 boiled potato) + 1 cup black coffee (optional, energy ke liye).' },
+            { id: 'diet_5', title: '💪 Post-Workout (Turant baad)', details: '50g Soya Chunks (ubal kar) YA 100g Paneer YA 3–4 Boiled Eggs + 1 glass doodh ya banana shake.' },
+            { id: 'diet_6', title: '🌙 Dinner (8–9 PM)', details: '2–3 Roti + Paneer / Dal / Soya / Rajma / Chole + Sabzi.' },
+            { id: 'diet_7', title: '🥛 Sone se pehle', details: '1 glass garam doodh + 1 mutthi bhune chane ya peanuts.' }
+        ];
+
         const DEFAULT_DATA = {
             habits: [
                 {
@@ -949,14 +1186,17 @@
                     ]
                 }
             ],
-            // logs[dateStr][habitId] = [array of completed stepIds]
             logs: {},
-            // savedRupees[dateStr][habitId] = [array of stepIds for which ₹1 was actually saved]
             savedRupees: {},
-            // Spiritual Diary Questions & Daily Entries
             spiritualQuestions: JSON.parse(JSON.stringify(DEFAULT_SPIRITUAL_QUESTIONS)),
-            // spiritualEntries[dateStr][questionId] = { answer: string, satisfaction: number (0-100) }
             spiritualEntries: {},
+            workoutPlan: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_PLAN)),
+            workoutLogs: {}, // workoutLogs[dateStr][exId] = { done: boolean, actual: string }
+            workoutSavedRupees: {}, // workoutSavedRupees[dateStr] = [exId...]
+            weeklyTracker: JSON.parse(JSON.stringify(DEFAULT_WEEKLY_TRACKER)),
+            dietItems: JSON.parse(JSON.stringify(DEFAULT_DIET_ITEMS)),
+            dietLogs: {}, // dietLogs[dateStr] = [dietId...]
+            dietSavedRupees: {}, // dietSavedRupees[dateStr] = [dietId...]
             lastUpdated: new Date().toISOString()
         };
 
@@ -964,22 +1204,20 @@
         let syncConfig = loadSyncConfig();
         let autoPushTimer = null;
         let isSyncingNow = false;
-        let syncState = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error'
+        let syncState = 'idle';
 
         function ensureAppDataSchema(obj) {
             if (!obj.habits) obj.habits = [];
             obj.habits.forEach(h => {
                 if (typeof h.overnight !== 'boolean') h.overnight = false;
                 if (Array.isArray(h.steps)) {
-                    h.steps.forEach(s => {
-                        if (!s.slot) s.slot = 'any';
-                    });
+                    h.steps.forEach(s => { if (!s.slot) s.slot = 'any'; });
                 }
             });
             if (!obj.logs) obj.logs = {};
             if (!obj.savedRupees) obj.savedRupees = {};
 
-            // Clean up any orphaned rupee/log entries for deleted habits or steps so ₹1 count is always exact
+            // Clean up orphaned habit logs
             const validStepMap = {};
             obj.habits.forEach(h => {
                 validStepMap[h.id] = new Set((h.steps || []).map(s => s.id));
@@ -988,9 +1226,8 @@
             Object.keys(obj.logs).forEach(dStr => {
                 const dayLog = obj.logs[dStr] || {};
                 Object.keys(dayLog).forEach(hId => {
-                    if (!validStepMap[hId]) {
-                        delete dayLog[hId];
-                    } else {
+                    if (!validStepMap[hId]) delete dayLog[hId];
+                    else {
                         dayLog[hId] = Array.from(new Set(dayLog[hId])).filter(sId => validStepMap[hId].has(sId));
                         if (dayLog[hId].length === 0) delete dayLog[hId];
                     }
@@ -1001,9 +1238,8 @@
                 const daySaved = obj.savedRupees[dStr] || {};
                 const dayLog = obj.logs[dStr] || {};
                 Object.keys(daySaved).forEach(hId => {
-                    if (!validStepMap[hId] || !Array.isArray(dayLog[hId])) {
-                        delete daySaved[hId];
-                    } else {
+                    if (!validStepMap[hId] || !Array.isArray(dayLog[hId])) delete daySaved[hId];
+                    else {
                         const completedSet = new Set(dayLog[hId]);
                         daySaved[hId] = Array.from(new Set(daySaved[hId])).filter(sId => completedSet.has(sId));
                         if (daySaved[hId].length === 0) delete daySaved[hId];
@@ -1011,7 +1247,7 @@
                 });
             });
 
-            // Auto-upgrade if user only had the old 4 sample questions (sq_1..sq_4)
+            // Spiritual Diary schema
             const oldSampleIds = ['sq_1', 'sq_2', 'sq_3', 'sq_4'];
             const hasOnlyOldSamples = Array.isArray(obj.spiritualQuestions)
                 && obj.spiritualQuestions.length === 4
@@ -1024,26 +1260,38 @@
                 obj.spiritualEntries = {};
             }
 
-            // Migrate legacy 1-5 rating to 0-100 satisfaction percentage seamlessly
             Object.keys(obj.spiritualEntries).forEach(dStr => {
                 const dayObj = obj.spiritualEntries[dStr] || {};
                 Object.keys(dayObj).forEach(qId => {
                     const entry = dayObj[qId];
-                    if (entry && typeof entry === 'object') {
-                        if (typeof entry.satisfaction !== 'number') {
-                            const oldRating = Number(entry.rating) || 0;
-                            entry.satisfaction = oldRating > 0 ? Math.min(100, oldRating * 20) : 0;
-                        }
+                    if (entry && typeof entry === 'object' && typeof entry.satisfaction !== 'number') {
+                        const oldRating = Number(entry.rating) || 0;
+                        entry.satisfaction = oldRating > 0 ? Math.min(100, oldRating * 20) : 0;
                     }
                 });
             });
+
+            // Workout & Diet schema
+            if (!obj.workoutPlan || typeof obj.workoutPlan !== 'object') {
+                obj.workoutPlan = JSON.parse(JSON.stringify(DEFAULT_WORKOUT_PLAN));
+            }
+            if (!obj.workoutLogs || typeof obj.workoutLogs !== 'object') obj.workoutLogs = {};
+            if (!obj.workoutSavedRupees || typeof obj.workoutSavedRupees !== 'object') obj.workoutSavedRupees = {};
+            if (!Array.isArray(obj.weeklyTracker)) {
+                obj.weeklyTracker = JSON.parse(JSON.stringify(DEFAULT_WEEKLY_TRACKER));
+            }
+            if (!Array.isArray(obj.dietItems)) {
+                obj.dietItems = JSON.parse(JSON.stringify(DEFAULT_DIET_ITEMS));
+            }
+            if (!obj.dietLogs || typeof obj.dietLogs !== 'object') obj.dietLogs = {};
+            if (!obj.dietSavedRupees || typeof obj.dietSavedRupees !== 'object') obj.dietSavedRupees = {};
 
             return obj;
         }
 
         function detectDefaultRepoFromUrl() {
             try {
-                const host = window.location.hostname; // e.g., username.github.io
+                const host = window.location.hostname;
                 const pathParts = window.location.pathname.split('/').filter(Boolean);
                 if (host.endsWith('.github.io') && pathParts.length > 0) {
                     const owner = host.replace('.github.io', '');
@@ -1057,9 +1305,7 @@
         function getRawStoredVault() {
             try {
                 let raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) {
-                    raw = localStorage.getItem(LEGACY_STORAGE_KEY);
-                }
+                if (!raw) raw = localStorage.getItem(LEGACY_STORAGE_KEY);
                 return raw ? JSON.parse(raw) : null;
             } catch (e) {
                 return null;
@@ -1190,6 +1436,7 @@
             appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
             document.getElementById('habitsContainer').innerHTML = '';
             document.getElementById('spiritualQuestionsContainer').innerHTML = '';
+            document.getElementById('workoutExercisesContainer').innerHTML = '';
             initVaultGateUI();
             document.getElementById('vaultGateScreen').classList.remove('hidden');
             showToast(dueToTimeout ? '24 ghante inactivity ke karan Vault Lock ho gaya 🔒' : 'Vault Lock kar diya gaya 🔒', '🛡️');
@@ -1242,52 +1489,64 @@
         }
 
         // ==========================================
-        // 1B. TAB NAVIGATION (HABITS VS SPIRITUAL DIARY)
+        // 1B. TAB NAVIGATION (HABITS VS SPIRITUAL VS WORKOUT)
         // ==========================================
         function switchActiveTab(tabName) {
             activeTab = tabName;
             const tabHabitsBtn = document.getElementById('tabBtnHabits');
             const tabSpiritualBtn = document.getElementById('tabBtnSpiritual');
+            const tabWorkoutBtn = document.getElementById('tabBtnWorkout');
+
             const habitsView = document.getElementById('habitsViewWrapper');
             const spiritualView = document.getElementById('spiritualViewWrapper');
+            const workoutView = document.getElementById('workoutViewWrapper');
+
             const habitsOverview = document.getElementById('habitsOverviewBlock');
             const spiritualOverview = document.getElementById('spiritualOverviewBlock');
+            const workoutOverview = document.getElementById('workoutOverviewBlock');
+
             const headerAddHabitBtn = document.getElementById('headerAddHabitBtn');
             const headerManageQuestionsBtn = document.getElementById('headerManageQuestionsBtn');
+            const headerAddWorkoutBtn = document.getElementById('headerAddWorkoutBtn');
+
+            const inactiveCls = 'flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition';
+            tabHabitsBtn.className = inactiveCls;
+            tabSpiritualBtn.className = inactiveCls;
+            tabWorkoutBtn.className = inactiveCls;
+
+            habitsView.classList.add('hidden');
+            spiritualView.classList.add('hidden');
+            workoutView.classList.add('hidden');
+            habitsOverview.classList.add('hidden');
+            spiritualOverview.classList.add('hidden');
+            workoutOverview.classList.add('hidden');
+
+            headerAddHabitBtn.classList.add('hidden'); headerAddHabitBtn.classList.remove('flex');
+            headerManageQuestionsBtn.classList.add('hidden'); headerManageQuestionsBtn.classList.remove('flex');
+            headerAddWorkoutBtn.classList.add('hidden'); headerAddWorkoutBtn.classList.remove('flex');
 
             if (tabName === 'habits') {
-                tabHabitsBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition';
-                tabSpiritualBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition';
-
+                tabHabitsBtn.className = 'flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition';
                 habitsView.classList.remove('hidden');
-                spiritualView.classList.add('hidden');
                 habitsOverview.classList.remove('hidden');
-                spiritualOverview.classList.add('hidden');
-
-                headerAddHabitBtn.classList.remove('hidden');
-                headerAddHabitBtn.classList.add('flex');
-                headerManageQuestionsBtn.classList.add('hidden');
-                headerManageQuestionsBtn.classList.remove('flex');
-            } else {
-                tabHabitsBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slatewarm-600 hover:bg-slatewarm-100 transition';
-                tabSpiritualBtn.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition';
-
-                habitsView.classList.add('hidden');
+                headerAddHabitBtn.classList.remove('hidden'); headerAddHabitBtn.classList.add('flex');
+            } else if (tabName === 'spiritual') {
+                tabSpiritualBtn.className = 'flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition';
                 spiritualView.classList.remove('hidden');
-                habitsOverview.classList.add('hidden');
                 spiritualOverview.classList.remove('hidden');
-
-                headerAddHabitBtn.classList.add('hidden');
-                headerAddHabitBtn.classList.remove('flex');
-                headerManageQuestionsBtn.classList.remove('hidden');
-                headerManageQuestionsBtn.classList.add('flex');
+                headerManageQuestionsBtn.classList.remove('hidden'); headerManageQuestionsBtn.classList.add('flex');
+            } else {
+                tabWorkoutBtn.className = 'flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-orange-600 text-white shadow-xs transition';
+                workoutView.classList.remove('hidden');
+                workoutOverview.classList.remove('hidden');
+                headerAddWorkoutBtn.classList.remove('hidden'); headerAddWorkoutBtn.classList.add('flex');
             }
 
             renderAll();
         }
 
         // ==========================================
-        // 2. STREAK, OVERNIGHT CHAIN & ₹1 REWARD CALCULATIONS
+        // 2. STREAK, OVERNIGHT CHAIN & UNIFIED ₹1 REWARD CALCULATIONS
         // ==========================================
         function getPrevDateStr(dateStr) {
             const d = new Date(dateStr + 'T00:00:00');
@@ -1305,10 +1564,7 @@
             let streak = 0;
             let checkDate = new Date();
             const todayCompleted = isHabitCompleteOnDate(habit, getDateStr(checkDate));
-
-            if (!todayCompleted) {
-                checkDate.setDate(checkDate.getDate() - 1);
-            }
+            if (!todayCompleted) checkDate.setDate(checkDate.getDate() - 1);
 
             while (true) {
                 const dStr = getDateStr(checkDate);
@@ -1337,11 +1593,12 @@
             return days;
         }
 
-        // Exact ₹1 calculation strictly matching existing habits & steps
+        // Unified ₹1 calculation across Habits + Workout Exercises + Diet Meals
         function calculateRupeeStats() {
             let totalEarned = 0;
             let totalSaved = 0;
 
+            // 1. Habits
             const validStepsByHabit = {};
             (appData.habits || []).forEach(h => {
                 validStepsByHabit[h.id] = new Set((h.steps || []).map(s => s.id));
@@ -1350,20 +1607,35 @@
             Object.keys(appData.logs || {}).forEach(dateStr => {
                 const dayLogs = appData.logs[dateStr] || {};
                 const daySaved = (appData.savedRupees && appData.savedRupees[dateStr]) || {};
-
                 Object.keys(dayLogs).forEach(habitId => {
                     const validSet = validStepsByHabit[habitId];
                     if (!validSet) return;
-
                     const completedUnique = Array.from(new Set(Array.isArray(dayLogs[habitId]) ? dayLogs[habitId] : []))
                         .filter(sId => validSet.has(sId));
                     const savedUnique = new Set(Array.isArray(daySaved[habitId]) ? daySaved[habitId] : []);
-
                     totalEarned += completedUnique.length;
-                    completedUnique.forEach(sId => {
-                        if (savedUnique.has(sId)) totalSaved += 1;
-                    });
+                    completedUnique.forEach(sId => { if (savedUnique.has(sId)) totalSaved += 1; });
                 });
+            });
+
+            // 2. Workout Exercises
+            Object.keys(appData.workoutLogs || {}).forEach(dateStr => {
+                const dayWLogs = appData.workoutLogs[dateStr] || {};
+                const dayWSaved = new Set((appData.workoutSavedRupees && appData.workoutSavedRupees[dateStr]) || []);
+                Object.keys(dayWLogs).forEach(exId => {
+                    if (dayWLogs[exId] && dayWLogs[exId].done) {
+                        totalEarned += 1;
+                        if (dayWSaved.has(exId)) totalSaved += 1;
+                    }
+                });
+            });
+
+            // 3. Diet Meals
+            Object.keys(appData.dietLogs || {}).forEach(dateStr => {
+                const completedMeals = Array.from(new Set(appData.dietLogs[dateStr] || []));
+                const savedMeals = new Set((appData.dietSavedRupees && appData.dietSavedRupees[dateStr]) || []);
+                totalEarned += completedMeals.length;
+                completedMeals.forEach(mId => { if (savedMeals.has(mId)) totalSaved += 1; });
             });
 
             return {
@@ -1381,17 +1653,33 @@
             const bulkBtn = document.getElementById('bulkSaveRupeesBtn');
             const bulkBtnText = document.getElementById('bulkSaveBtnText');
             if (stats.pendingSave > 0) {
-                bulkBtn.classList.remove('hidden');
-                bulkBtn.classList.add('inline-flex');
+                bulkBtn.classList.remove('hidden'); bulkBtn.classList.add('inline-flex');
                 bulkBtnText.textContent = `Bulk Save All (₹${stats.pendingSave})`;
             } else {
-                bulkBtn.classList.add('hidden');
-                bulkBtn.classList.remove('inline-flex');
+                bulkBtn.classList.add('hidden'); bulkBtn.classList.remove('inline-flex');
+            }
+
+            // Mirror in Workout Overview
+            const wSaved = document.getElementById('workoutTotalSavedDisplay');
+            const wPending = document.getElementById('workoutPendingSaveDisplay');
+            const wBulkBtn = document.getElementById('workoutBulkSaveBtn');
+            const wBulkText = document.getElementById('workoutBulkSaveText');
+            if (wSaved) wSaved.textContent = `Saved: ₹${stats.totalSaved}`;
+            if (wPending) wPending.textContent = `Baaki: ₹${stats.pendingSave}`;
+            if (wBulkBtn) {
+                if (stats.pendingSave > 0) {
+                    wBulkBtn.classList.remove('hidden'); wBulkBtn.classList.add('inline-flex');
+                    wBulkText.textContent = `Bulk Save (₹${stats.pendingSave})`;
+                } else {
+                    wBulkBtn.classList.add('hidden'); wBulkBtn.classList.remove('inline-flex');
+                }
             }
         }
 
         async function bulkSaveAllPendingRupees() {
             if (!appData.savedRupees) appData.savedRupees = {};
+            if (!appData.workoutSavedRupees) appData.workoutSavedRupees = {};
+            if (!appData.dietSavedRupees) appData.dietSavedRupees = {};
 
             const validStepsByHabit = {};
             (appData.habits || []).forEach(h => {
@@ -1400,28 +1688,43 @@
 
             let newlySavedCount = 0;
 
+            // 1. Habits
             Object.keys(appData.logs || {}).forEach(dateStr => {
                 const dayLogs = appData.logs[dateStr] || {};
                 if (!appData.savedRupees[dateStr]) appData.savedRupees[dateStr] = {};
-
                 Object.keys(dayLogs).forEach(habitId => {
                     const validSet = validStepsByHabit[habitId];
                     if (!validSet) return;
-
                     const completedSteps = Array.from(new Set(dayLogs[habitId] || [])).filter(sId => validSet.has(sId));
                     if (completedSteps.length === 0) return;
-
-                    if (!Array.isArray(appData.savedRupees[dateStr][habitId])) {
-                        appData.savedRupees[dateStr][habitId] = [];
-                    }
+                    if (!Array.isArray(appData.savedRupees[dateStr][habitId])) appData.savedRupees[dateStr][habitId] = [];
                     const savedSet = new Set(appData.savedRupees[dateStr][habitId]);
-
                     completedSteps.forEach(sId => {
-                        if (!savedSet.has(sId)) {
-                            appData.savedRupees[dateStr][habitId].push(sId);
-                            newlySavedCount++;
-                        }
+                        if (!savedSet.has(sId)) { appData.savedRupees[dateStr][habitId].push(sId); newlySavedCount++; }
                     });
+                });
+            });
+
+            // 2. Workout
+            Object.keys(appData.workoutLogs || {}).forEach(dateStr => {
+                const dayWLogs = appData.workoutLogs[dateStr] || {};
+                if (!Array.isArray(appData.workoutSavedRupees[dateStr])) appData.workoutSavedRupees[dateStr] = [];
+                const savedSet = new Set(appData.workoutSavedRupees[dateStr]);
+                Object.keys(dayWLogs).forEach(exId => {
+                    if (dayWLogs[exId] && dayWLogs[exId].done && !savedSet.has(exId)) {
+                        appData.workoutSavedRupees[dateStr].push(exId);
+                        newlySavedCount++;
+                    }
+                });
+            });
+
+            // 3. Diet
+            Object.keys(appData.dietLogs || {}).forEach(dateStr => {
+                const completedMeals = Array.from(new Set(appData.dietLogs[dateStr] || []));
+                if (!Array.isArray(appData.dietSavedRupees[dateStr])) appData.dietSavedRupees[dateStr] = [];
+                const savedSet = new Set(appData.dietSavedRupees[dateStr]);
+                completedMeals.forEach(mId => {
+                    if (!savedSet.has(mId)) { appData.dietSavedRupees[dateStr].push(mId); newlySavedCount++; }
                 });
             });
 
@@ -1447,42 +1750,26 @@
             }
 
             const yesterdayStr = getPrevDateStr(TODAY_STR);
-
             const labelEl = document.getElementById('selectedDateLabel');
+
             if (activeTab === 'spiritual') {
-                if (selectedDate === TODAY_STR) {
-                    labelEl.textContent = 'Aaj ki Spiritual Diary';
-                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-indigo-600';
-                } else if (selectedDate === yesterdayStr) {
-                    labelEl.textContent = 'Kal ki Spiritual Diary';
-                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-amber-600';
-                } else {
-                    labelEl.textContent = 'Purani Diary History';
-                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-slatewarm-500';
-                }
+                labelEl.textContent = selectedDate === TODAY_STR ? 'Aaj ki Spiritual Diary' : (selectedDate === yesterdayStr ? 'Kal ki Spiritual Diary' : 'Purani Diary History');
+                labelEl.className = `text-xs font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-indigo-600' : 'text-slatewarm-500'}`;
+            } else if (activeTab === 'workout') {
+                labelEl.textContent = selectedDate === TODAY_STR ? 'Aaj ka Saiyan Workout & Diet' : 'Workout & Diet History';
+                labelEl.className = `text-xs font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-orange-600' : 'text-slatewarm-500'}`;
             } else {
-                if (selectedDate === TODAY_STR) {
-                    labelEl.textContent = 'Aaj ki Chain';
-                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-brand-600';
-                } else if (selectedDate === yesterdayStr) {
-                    labelEl.textContent = 'Kal ki Chain (Yesterday)';
-                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-amber-600';
-                } else {
-                    labelEl.textContent = 'Purani Chain History';
-                    labelEl.className = 'text-xs font-bold uppercase tracking-wider text-slatewarm-500';
-                }
+                labelEl.textContent = selectedDate === TODAY_STR ? 'Aaj ki Chain' : (selectedDate === yesterdayStr ? 'Kal ki Chain (Yesterday)' : 'Purani Chain History');
+                labelEl.className = `text-xs font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-brand-600' : 'text-slatewarm-500'}`;
             }
 
             document.getElementById('nextDayBtn').disabled = (selectedDate >= TODAY_STR);
             document.getElementById('todayBtn').classList.toggle('hidden', selectedDate === TODAY_STR);
 
-            // Compute a 7-day rolling window around selectedDate (clamped so it never goes past TODAY_STR)
             let windowEndObj = new Date(selectedDate + 'T00:00:00');
             windowEndObj.setDate(windowEndObj.getDate() + 3);
             const todayObj = new Date(TODAY_STR + 'T00:00:00');
-            if (windowEndObj > todayObj) {
-                windowEndObj = todayObj;
-            }
+            if (windowEndObj > todayObj) windowEndObj = todayObj;
 
             const weekStrip = document.getElementById('weekStrip');
             weekStrip.innerHTML = '';
@@ -1501,6 +1788,10 @@
                     const evalStats = getSpiritualDayStats(dStr);
                     allDone = evalStats.totalQuestions > 0 && evalStats.answeredCount === evalStats.totalQuestions;
                     someDone = evalStats.answeredCount > 0 && !allDone;
+                } else if (activeTab === 'workout') {
+                    const wStats = getWorkoutDayStats(dStr);
+                    allDone = wStats.total > 0 && wStats.done === wStats.total;
+                    someDone = wStats.done > 0 && !allDone;
                 } else {
                     const totalHabits = appData.habits.length;
                     const completedCount = appData.habits.filter(h => isHabitCompleteOnDate(h, dStr)).length;
@@ -1510,21 +1801,21 @@
 
                 const activeBgClass = activeTab === 'spiritual'
                     ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
-                    : 'bg-brand-600 border-brand-600 text-white shadow-sm';
+                    : activeTab === 'workout'
+                        ? 'bg-orange-600 border-orange-600 text-white shadow-sm'
+                        : 'bg-brand-600 border-brand-600 text-white shadow-sm';
 
                 const btn = document.createElement('button');
                 btn.onclick = () => { selectedDate = dStr; renderAll(); };
                 btn.className = `flex flex-col items-center py-2 px-1 rounded-xl border transition ${
-                    isSelected
-                        ? activeBgClass
-                        : 'bg-slatewarm-50 border-slatewarm-200/80 text-slatewarm-700 hover:bg-slatewarm-100'
+                    isSelected ? activeBgClass : 'bg-slatewarm-50 border-slatewarm-200/80 text-slatewarm-700 hover:bg-slatewarm-100'
                 }`;
 
                 let dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white/40' : 'bg-transparent'}"></span>`;
                 if (allDone) {
-                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white' : (activeTab === 'spiritual' ? 'bg-indigo-500' : 'bg-brand-500')}"></span>`;
+                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white' : (activeTab === 'spiritual' ? 'bg-indigo-500' : activeTab === 'workout' ? 'bg-orange-500' : 'bg-brand-500')}"></span>`;
                 } else if (someDone) {
-                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-brand-200' : 'bg-amber-400'}"></span>`;
+                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white/80' : 'bg-amber-400'}"></span>`;
                 }
 
                 btn.innerHTML = `
@@ -1548,13 +1839,8 @@
 
         function jumpToDate(val) {
             if (!val) return;
-            if (val <= TODAY_STR) {
-                selectedDate = val;
-                renderAll();
-            } else {
-                selectedDate = TODAY_STR;
-                renderAll();
-            }
+            selectedDate = val <= TODAY_STR ? val : TODAY_STR;
+            renderAll();
         }
 
         function selectToday() {
@@ -1566,12 +1852,8 @@
         // 4. RENDER HABIT CHAINS & OVERNIGHT NIGHT→MORNING SUPPORT
         // ==========================================
         function getSlotBadgeHTML(slot) {
-            if (slot === 'night') {
-                return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">🌙 Night</span>`;
-            }
-            if (slot === 'morning') {
-                return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/80">☀️ Morning</span>`;
-            }
+            if (slot === 'night') return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">🌙 Night</span>`;
+            if (slot === 'morning') return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/80">☀️ Morning</span>`;
             return '';
         }
 
@@ -1618,7 +1900,6 @@
                 const isChainComplete = totalSteps > 0 && doneSteps === totalSteps;
                 if (isChainComplete) completedHabitsCount++;
 
-                // Check if overnight habit had partial night progress yesterday that can continue today
                 const prevCompletedIds = (appData.logs[prevDateStr] && appData.logs[prevDateStr][habit.id]) || [];
                 const hasUnfinishedOvernightCarry = habit.overnight
                     && doneSteps === 0
@@ -1633,7 +1914,6 @@
                     isChainComplete ? 'border-brand-300 ring-1 ring-brand-500/20' : 'border-slatewarm-200'
                 }`;
 
-                // Header of Habit Card
                 const headerHTML = `
                     <div class="p-4 sm:p-5 ${isChainComplete ? 'bg-gradient-to-r from-brand-50/80 to-white' : 'bg-white'} border-b border-slatewarm-100 flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3">
@@ -1670,13 +1950,10 @@
                         </div>
 
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <!-- Streak Badge -->
                             <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl ${streak > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200/80' : 'bg-slatewarm-100 text-slatewarm-500'}" title="Lagatar Chain Streak">
                                 <span class="text-sm">🔥</span>
                                 <span class="text-xs font-extrabold">${streak}</span>
                             </div>
-
-                            <!-- Edit & Delete Buttons -->
                             <button onclick="openHabitModal('${habit.id}')" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500 transition" title="Edit Chain">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </button>
@@ -1687,7 +1964,6 @@
                     </div>
                 `;
 
-                // Optional Night-to-Morning Carry-over Banner
                 const overnightBannerHTML = hasUnfinishedOvernightCarry ? `
                     <div class="px-4 sm:px-5 py-2.5 bg-indigo-50/90 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-medium text-indigo-900">
@@ -1700,7 +1976,6 @@
                     </div>
                 ` : '';
 
-                // Vertical Connected Chain Steps
                 let stepsHTML = `<div class="p-4 sm:p-5 space-y-0">`;
                 habit.steps.forEach((step, idx) => {
                     const isChecked = completedStepIds.includes(step.id);
@@ -1710,7 +1985,6 @@
 
                     stepsHTML += `
                         <div class="relative flex items-stretch gap-3.5">
-                            <!-- Chain Node & Vertical Connector Line -->
                             <div class="flex flex-col items-center">
                                 <button onclick="toggleMicroStep('${habit.id}', '${step.id}')"
                                     class="w-7 h-7 rounded-full flex items-center justify-center border-2 transition-all z-10 mt-1.5 ${
@@ -1726,12 +2000,9 @@
                                         : `<span class="text-[11px] font-bold">${idx + 1}</span>`
                                     }
                                 </button>
-                                ${!isLast ? `
-                                    <div class="w-0.5 flex-1 my-0.5 chain-line ${isChecked ? 'bg-brand-500' : 'bg-slatewarm-200'}"></div>
-                                ` : ''}
+                                ${!isLast ? `<div class="w-0.5 flex-1 my-0.5 chain-line ${isChecked ? 'bg-brand-500' : 'bg-slatewarm-200'}"></div>` : ''}
                             </div>
 
-                            <!-- Step Content Pill + ₹1 Save Tick -->
                             <div onclick="toggleMicroStep('${habit.id}', '${step.id}')"
                                 class="step-card flex-1 mb-2.5 p-3 rounded-xl border cursor-pointer flex items-center justify-between gap-2 ${
                                     isChecked
@@ -1748,19 +2019,12 @@
                                 </div>
 
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    ${isNextUp ? `
-                                        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-100 text-brand-800">
-                                            Agla Kadam
-                                        </span>
-                                    ` : ''}
-
+                                    ${isNextUp ? `<span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-100 text-brand-800">Agla Kadam</span>` : ''}
                                     ${isChecked ? `
                                         <button type="button"
                                             onclick="event.stopPropagation(); toggleRupeeSaved('${habit.id}', '${step.id}')"
                                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
-                                                isRupeeSaved
-                                                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
-                                                    : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'
+                                                isRupeeSaved ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'
                                             }"
                                             title="Tick karein agar aapne is micro habit ka ₹1 save kar liya hai">
                                             ${isRupeeSaved
@@ -1768,11 +2032,7 @@
                                                 : `<span class="w-3 h-3 rounded-xs border border-amber-500 inline-block bg-white"></span><span>₹1 Save Kiya?</span>`
                                             }
                                         </button>
-                                    ` : `
-                                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slatewarm-100 text-slatewarm-400">
-                                            ₹1
-                                        </span>
-                                    `}
+                                    ` : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slatewarm-100 text-slatewarm-400">₹1</span>`}
                                 </div>
                             </div>
                         </div>
@@ -1780,7 +2040,6 @@
                 });
                 stepsHTML += `</div>`;
 
-                // 7-Day Visual Chain Bar around selectedDate at Bottom of Card
                 const chainHistoryHTML = `
                     <div class="px-4 sm:px-5 py-2.5 bg-slatewarm-50 border-t border-slatewarm-100 flex items-center justify-between text-xs">
                         <span class="text-slatewarm-500 font-medium">7-din chain window:</span>
@@ -1789,9 +2048,7 @@
                                 <div class="flex items-center">
                                     <button type="button" onclick="selectedDate='${day.dateStr}'; renderAll();"
                                         class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold transition ${
-                                        day.complete
-                                            ? 'bg-brand-500 text-white'
-                                            : 'bg-slatewarm-200/80 text-slatewarm-500 hover:bg-slatewarm-300'
+                                        day.complete ? 'bg-brand-500 text-white' : 'bg-slatewarm-200/80 text-slatewarm-500 hover:bg-slatewarm-300'
                                     } ${day.dateStr === selectedDate ? 'ring-2 ring-brand-700' : ''}" title="${day.dateStr}">
                                         ${day.label}
                                     </button>
@@ -1819,12 +2076,8 @@
         }
 
         async function toggleMicroStep(habitId, stepId) {
-            if (!appData.logs[selectedDate]) {
-                appData.logs[selectedDate] = {};
-            }
-            if (!appData.logs[selectedDate][habitId]) {
-                appData.logs[selectedDate][habitId] = [];
-            }
+            if (!appData.logs[selectedDate]) appData.logs[selectedDate] = {};
+            if (!appData.logs[selectedDate][habitId]) appData.logs[selectedDate][habitId] = [];
 
             const arr = appData.logs[selectedDate][habitId];
             const index = arr.indexOf(stepId);
@@ -1858,9 +2111,8 @@
 
             const arr = appData.savedRupees[selectedDate][habitId];
             const idx = arr.indexOf(stepId);
-            if (idx > -1) {
-                arr.splice(idx, 1);
-            } else {
+            if (idx > -1) arr.splice(idx, 1);
+            else {
                 arr.push(stepId);
                 showToast('₹1 Gullak mein save mark ho gaya!', '💰');
             }
@@ -1884,23 +2136,15 @@
                 const hasAnswer = entry && entry.answer && entry.answer.trim().length > 0;
                 const sat = entry && typeof entry.satisfaction === 'number' ? entry.satisfaction : 0;
 
-                if (hasAnswer || sat > 0) {
-                    answeredCount++;
-                }
+                if (hasAnswer || sat > 0) answeredCount++;
                 if (sat > 0 || hasAnswer) {
                     evaluatedCount++;
                     totalSatisfactionSum += sat;
                 }
             });
 
-            // Average satisfaction across evaluated questions for that day (0-100%)
             const avgSatisfactionPct = evaluatedCount > 0 ? Math.round(totalSatisfactionSum / evaluatedCount) : 0;
-            return {
-                totalQuestions: questions.length,
-                answeredCount,
-                evaluatedCount,
-                avgSatisfactionPct
-            };
+            return { totalQuestions: questions.length, answeredCount, evaluatedCount, avgSatisfactionPct };
         }
 
         function calculateAllTimeSpiritualAvg() {
@@ -1916,28 +2160,21 @@
                 }
             });
 
-            return {
-                totalDays: daysWithEntries,
-                overallAvgPct: daysWithEntries > 0 ? Math.round(sumDayAverages / daysWithEntries) : 0
-            };
+            return { totalDays: daysWithEntries, overallAvgPct: daysWithEntries > 0 ? Math.round(sumDayAverages / daysWithEntries) : 0 };
         }
 
         function calculateSpiritualStreak() {
             let streak = 0;
             let checkDate = new Date();
             const todayStats = getSpiritualDayStats(getDateStr(checkDate));
-            if (todayStats.answeredCount === 0) {
-                checkDate.setDate(checkDate.getDate() - 1);
-            }
+            if (todayStats.answeredCount === 0) checkDate.setDate(checkDate.getDate() - 1);
             while (true) {
                 const dStr = getDateStr(checkDate);
                 const stats = getSpiritualDayStats(dStr);
                 if (stats.totalQuestions > 0 && stats.answeredCount > 0) {
                     streak++;
                     checkDate.setDate(checkDate.getDate() - 1);
-                } else {
-                    break;
-                }
+                } else break;
             }
             return streak;
         }
@@ -1945,22 +2182,11 @@
         function renderSpiritualCategoryFilter(questions) {
             const catBar = document.getElementById('spiritualCategoryBar');
             if (!catBar) return;
-
-            if (questions.length === 0) {
-                catBar.innerHTML = '';
-                return;
-            }
+            if (questions.length === 0) { catBar.innerHTML = ''; return; }
 
             const categories = ['ALL'];
-            questions.forEach(q => {
-                if (q.category && !categories.includes(q.category)) {
-                    categories.push(q.category);
-                }
-            });
-
-            if (!categories.includes(selectedSpiritualCategory)) {
-                selectedSpiritualCategory = 'ALL';
-            }
+            questions.forEach(q => { if (q.category && !categories.includes(q.category)) categories.push(q.category); });
+            if (!categories.includes(selectedSpiritualCategory)) selectedSpiritualCategory = 'ALL';
 
             catBar.innerHTML = categories.map(cat => {
                 const isSelected = cat === selectedSpiritualCategory;
@@ -1968,9 +2194,7 @@
                 return `
                     <button type="button" onclick="selectedSpiritualCategory='${cat.replace(/'/g, "\\'")}'; renderSpiritualDiary();"
                         class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${
-                            isSelected
-                                ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs'
-                                : 'bg-white border-slatewarm-200 text-slatewarm-600 hover:bg-indigo-50'
+                            isSelected ? 'bg-indigo-600 border-indigo-600 text-white shadow-2xs' : 'bg-white border-slatewarm-200 text-slatewarm-600 hover:bg-indigo-50'
                         }">
                         ${label}
                     </button>
@@ -1988,24 +2212,17 @@
             const allTimeStats = calculateAllTimeSpiritualAvg();
 
             const tabBadge = document.getElementById('spiritualTabBadge');
-            if (tabBadge) {
-                tabBadge.textContent = `${dayStats.answeredCount}/${dayStats.totalQuestions}`;
-            }
+            if (tabBadge) tabBadge.textContent = `${dayStats.answeredCount}/${dayStats.totalQuestions}`;
 
-            const completionPct = dayStats.totalQuestions > 0
-                ? Math.round((dayStats.answeredCount / dayStats.totalQuestions) * 100)
-                : 0;
+            const completionPct = dayStats.totalQuestions > 0 ? Math.round((dayStats.answeredCount / dayStats.totalQuestions) * 100) : 0;
             document.getElementById('spiritualProgressText').textContent = `${dayStats.answeredCount} / ${dayStats.totalQuestions} Questions Answered`;
             document.getElementById('spiritualScorePercent').textContent = `Avg Satisfaction: ${dayStats.avgSatisfactionPct}%`;
             document.getElementById('spiritualProgressBar').style.width = `${completionPct}%`;
             document.getElementById('statTodayScore').textContent = `${dayStats.avgSatisfactionPct}%`;
             document.getElementById('statOverallAvg').textContent = `${allTimeStats.overallAvgPct}%`;
             document.getElementById('statTotalDiaryDays').textContent = `${allTimeStats.totalDays}`;
+            document.getElementById('spiritualStreakBadge').textContent = `🔥 ${calculateSpiritualStreak()} Din Streak`;
 
-            const streak = calculateSpiritualStreak();
-            document.getElementById('spiritualStreakBadge').textContent = `🔥 ${streak} Din Streak`;
-
-            // Rolling 7-day bar chart around selectedDate
             let windowEndObj = new Date(selectedDate + 'T00:00:00');
             windowEndObj.setDate(windowEndObj.getDate() + 3);
             const todayObj = new Date(TODAY_STR + 'T00:00:00');
@@ -2017,15 +2234,10 @@
                 d.setDate(d.getDate() - i);
                 const dStr = getDateStr(d);
                 const st = getSpiritualDayStats(dStr);
-                rollingBarsData.push({
-                    dateStr: dStr,
-                    dayLabel: d.toLocaleDateString('en-US', { weekday: 'short' }),
-                    pct: st.avgSatisfactionPct
-                });
+                rollingBarsData.push({ dateStr: dStr, dayLabel: d.toLocaleDateString('en-US', { weekday: 'short' }), pct: st.avgSatisfactionPct });
             }
 
-            const barsContainer = document.getElementById('spiritual7DayBars');
-            barsContainer.innerHTML = rollingBarsData.map(item => {
+            document.getElementById('spiritual7DayBars').innerHTML = rollingBarsData.map(item => {
                 const barHeight = Math.max(8, item.pct);
                 const isSelected = item.dateStr === selectedDate;
                 return `
@@ -2056,9 +2268,7 @@
             const quickPresets = [0, 25, 50, 75, 100];
 
             questions.forEach((q, originalIdx) => {
-                if (selectedSpiritualCategory !== 'ALL' && q.category !== selectedSpiritualCategory) {
-                    return;
-                }
+                if (selectedSpiritualCategory !== 'ALL' && q.category !== selectedSpiritualCategory) return;
 
                 const entry = dayEntries[q.id] || { answer: '', satisfaction: 0 };
                 const currentSat = typeof entry.satisfaction === 'number' ? entry.satisfaction : 0;
@@ -2073,44 +2283,24 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2 h-6 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold inline-flex items-center justify-center">
-                                    Q${originalIdx + 1}
-                                </span>
-                                ${q.category ? `
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200/80">
-                                        ${escapeHTML(q.category)}
-                                    </span>
-                                ` : ''}
-                                ${(hasAnswer || currentSat > 0) ? `
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                                        <i data-lucide="check" class="w-3 h-3"></i> ${currentSat}% Satisfied
-                                    </span>
-                                ` : ''}
+                                <span class="px-2 h-6 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold inline-flex items-center justify-center">Q${originalIdx + 1}</span>
+                                ${q.category ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200/80">${escapeHTML(q.category)}</span>` : ''}
+                                ${(hasAnswer || currentSat > 0) ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full"><i data-lucide="check" class="w-3 h-3"></i> ${currentSat}% Satisfied</span>` : ''}
                             </div>
-                            <h4 class="font-display font-bold text-sm sm:text-base text-slatewarm-900 leading-snug pt-0.5">
-                                ${escapeHTML(q.question)}
-                            </h4>
+                            <h4 class="font-display font-bold text-sm sm:text-base text-slatewarm-900 leading-snug pt-0.5">${escapeHTML(q.question)}</h4>
                         </div>
                         <button type="button" onclick="askDeleteSpiritualQuestion('${q.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-slatewarm-400 hover:text-red-600 transition shrink-0" title="Question Hatayein">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
-
-                    <!-- Answer Textarea -->
                     <div>
-                        <textarea rows="2"
-                            onchange="saveSpiritualAnswer('${q.id}', this.value)"
-                            placeholder="Apna honest jawab / count / time yahan likhein..."
+                        <textarea rows="2" onchange="saveSpiritualAnswer('${q.id}', this.value)" placeholder="Apna honest jawab / count / time yahan likhein..."
                             class="w-full p-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm text-slatewarm-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition resize-y">${escapeHTML(entry.answer || '')}</textarea>
                     </div>
-
-                    <!-- Easy Percentage Satisfaction Entry (Slider + Quick % Pills) -->
                     <div class="space-y-2 pt-1 bg-slatewarm-50/80 p-3 rounded-xl border border-slatewarm-200/70">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-slatewarm-600">Self-Satisfaction (%):</span>
-                            <span id="satBadge_${q.id}" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white">
-                                ${currentSat}%
-                            </span>
+                            <span id="satBadge_${q.id}" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white">${currentSat}%</span>
                         </div>
                         <input type="range" min="0" max="100" step="5" value="${currentSat}"
                             oninput="document.getElementById('satBadge_${q.id}').textContent = this.value + '%'"
@@ -2118,32 +2308,23 @@
                             class="w-full accent-indigo-600 cursor-pointer h-2 bg-slatewarm-200 rounded-lg">
                         <div class="flex items-center justify-between gap-1 pt-0.5">
                             ${quickPresets.map(pct => `
-                                <button type="button"
-                                    onclick="setSpiritualSatisfaction('${q.id}', ${pct})"
+                                <button type="button" onclick="setSpiritualSatisfaction('${q.id}', ${pct})"
                                     class="flex-1 py-1 rounded-lg text-[11px] font-bold border transition ${
-                                        currentSat === pct
-                                            ? 'bg-indigo-600 border-indigo-600 text-white'
-                                            : 'bg-white hover:bg-indigo-50 border-slatewarm-200 text-slatewarm-600'
-                                    }">
-                                    ${pct}%
-                                </button>
+                                        currentSat === pct ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white hover:bg-indigo-50 border-slatewarm-200 text-slatewarm-600'
+                                    }">${pct}%</button>
                             `).join('')}
                         </div>
                     </div>
                 `;
-
                 container.appendChild(card);
             });
-
             lucide.createIcons();
         }
 
         async function saveSpiritualAnswer(questionId, answerText) {
             if (!appData.spiritualEntries) appData.spiritualEntries = {};
             if (!appData.spiritualEntries[selectedDate]) appData.spiritualEntries[selectedDate] = {};
-            if (!appData.spiritualEntries[selectedDate][questionId]) {
-                appData.spiritualEntries[selectedDate][questionId] = { answer: '', satisfaction: 0 };
-            }
+            if (!appData.spiritualEntries[selectedDate][questionId]) appData.spiritualEntries[selectedDate][questionId] = { answer: '', satisfaction: 0 };
             appData.spiritualEntries[selectedDate][questionId].answer = answerText.trim();
             renderAll();
             await saveAppData(true);
@@ -2153,15 +2334,12 @@
         async function setSpiritualSatisfaction(questionId, pctVal) {
             if (!appData.spiritualEntries) appData.spiritualEntries = {};
             if (!appData.spiritualEntries[selectedDate]) appData.spiritualEntries[selectedDate] = {};
-            if (!appData.spiritualEntries[selectedDate][questionId]) {
-                appData.spiritualEntries[selectedDate][questionId] = { answer: '', satisfaction: 0 };
-            }
+            if (!appData.spiritualEntries[selectedDate][questionId]) appData.spiritualEntries[selectedDate][questionId] = { answer: '', satisfaction: 0 };
             appData.spiritualEntries[selectedDate][questionId].satisfaction = Math.max(0, Math.min(100, Number(pctVal) || 0));
             renderAll();
             await saveAppData(true);
         }
 
-        // All-Dates Spiritual History Modal (See every date's text & satisfaction in one place)
         function openSpiritualHistoryModal() {
             document.getElementById('spiritualHistorySearchInput').value = '';
             renderSpiritualHistoryModalContent();
@@ -2179,20 +2357,15 @@
             const query = (document.getElementById('spiritualHistorySearchInput').value || '').trim().toLowerCase();
 
             const questionsMap = {};
-            (appData.spiritualQuestions || []).forEach((q, idx) => {
-                questionsMap[q.id] = { ...q, num: idx + 1 };
-            });
+            (appData.spiritualQuestions || []).forEach((q, idx) => { questionsMap[q.id] = { ...q, num: idx + 1 }; });
 
-            const sortedDates = Object.keys(appData.spiritualEntries || {})
-                .sort((a, b) => b.localeCompare(a));
-
+            const sortedDates = Object.keys(appData.spiritualEntries || {}).sort((a, b) => b.localeCompare(a));
             let matchedBlocksHTML = '';
             let totalEntriesShown = 0;
 
             sortedDates.forEach(dStr => {
                 const dayEntries = appData.spiritualEntries[dStr] || {};
                 const items = [];
-
                 Object.keys(dayEntries).forEach(qId => {
                     const entry = dayEntries[qId];
                     if (!entry) return;
@@ -2201,11 +2374,7 @@
                     if (!ans && sat === 0) return;
 
                     const qObj = questionsMap[qId] || { question: 'Archived Question', category: '', num: '?' };
-                    if (query) {
-                        const haystack = `${dStr} ${qObj.question} ${qObj.category} ${ans}`.toLowerCase();
-                        if (!haystack.includes(query)) return;
-                    }
-
+                    if (query && !`${dStr} ${qObj.question} ${qObj.category} ${ans}`.toLowerCase().includes(query)) return;
                     items.push({ qObj, ans, sat });
                 });
 
@@ -2213,42 +2382,25 @@
                 totalEntriesShown += items.length;
 
                 const dayStats = getSpiritualDayStats(dStr);
-                const formattedDate = new Date(dStr + 'T00:00:00').toLocaleDateString('en-IN', {
-                    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-                });
+                const formattedDate = new Date(dStr + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
                 matchedBlocksHTML += `
                     <div class="rounded-2xl border border-slatewarm-200 bg-slatewarm-50/60 overflow-hidden">
                         <div class="px-4 py-2.5 bg-indigo-50/90 border-b border-indigo-100 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="font-display font-bold text-xs sm:text-sm text-indigo-950">${formattedDate}</span>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">
-                                    Avg: ${dayStats.avgSatisfactionPct}%
-                                </span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">Avg: ${dayStats.avgSatisfactionPct}%</span>
                             </div>
-                            <button type="button" onclick="selectedDate='${dStr}'; closeSpiritualHistoryModal(); renderAll();"
-                                class="text-[11px] font-bold text-indigo-700 hover:underline">
-                                Open Date →
-                            </button>
+                            <button type="button" onclick="selectedDate='${dStr}'; closeSpiritualHistoryModal(); renderAll();" class="text-[11px] font-bold text-indigo-700 hover:underline">Open Date →</button>
                         </div>
                         <div class="p-3.5 space-y-2.5">
                             ${items.map(it => `
                                 <div class="p-3 rounded-xl bg-white border border-slatewarm-200/80 space-y-1">
                                     <div class="flex items-start justify-between gap-2">
-                                        <p class="text-xs font-bold text-slatewarm-800">
-                                            <span class="text-indigo-700">Q${it.qObj.num}.</span> ${escapeHTML(it.qObj.question)}
-                                        </p>
-                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-                                            ${it.sat}%
-                                        </span>
+                                        <p class="text-xs font-bold text-slatewarm-800"><span class="text-indigo-700">Q${it.qObj.num}.</span> ${escapeHTML(it.qObj.question)}</p>
+                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">${it.sat}%</span>
                                     </div>
-                                    ${it.ans ? `
-                                        <p class="text-xs text-slatewarm-600 whitespace-pre-line bg-slatewarm-50 p-2 rounded-lg border border-slatewarm-100">
-                                            ${escapeHTML(it.ans)}
-                                        </p>
-                                    ` : `
-                                        <p class="text-[11px] italic text-slatewarm-400">Sirf satisfaction % mark kiya gaya (koi text note nahi).</p>
-                                    `}
+                                    ${it.ans ? `<p class="text-xs text-slatewarm-600 whitespace-pre-line bg-slatewarm-50 p-2 rounded-lg border border-slatewarm-100">${escapeHTML(it.ans)}</p>` : `<p class="text-[11px] italic text-slatewarm-400">Sirf satisfaction % mark kiya gaya (koi text note nahi).</p>`}
                                 </div>
                             `).join('')}
                         </div>
@@ -2257,17 +2409,7 @@
             });
 
             badgeEl.textContent = `${totalEntriesShown} Logged Answers`;
-
-            if (!matchedBlocksHTML) {
-                listEl.innerHTML = `
-                    <div class="text-center py-10 space-y-2">
-                        <p class="text-sm font-bold text-slatewarm-700">Koi Spiritual Diary entry nahi mili</p>
-                        <p class="text-xs text-slatewarm-500">Jab aap kisi bhi date mein answers ya satisfaction % bharenge, woh sab yahan date-wise dikhenge.</p>
-                    </div>
-                `;
-            } else {
-                listEl.innerHTML = matchedBlocksHTML;
-            }
+            listEl.innerHTML = matchedBlocksHTML || `<div class="text-center py-10 space-y-2"><p class="text-sm font-bold text-slatewarm-700">Koi Spiritual Diary entry nahi mili</p><p class="text-xs text-slatewarm-500">Jab aap kisi bhi date mein answers ya satisfaction % bharenge, woh sab yahan date-wise dikhenge.</p></div>`;
         }
 
         function openSpiritualQuestionModal() {
@@ -2317,14 +2459,9 @@
             if (!qText) return;
 
             if (!Array.isArray(appData.spiritualQuestions)) appData.spiritualQuestions = [];
-            appData.spiritualQuestions.push({
-                id: 'sq_' + Date.now(),
-                question: qText,
-                category: cText || 'Inner Growth'
-            });
+            appData.spiritualQuestions.push({ id: 'sq_' + Date.now(), question: qText, category: cText || 'Inner Growth' });
 
-            qInput.value = '';
-            cInput.value = '';
+            qInput.value = ''; cInput.value = '';
             renderManageSpiritualQuestionsList();
             renderAll();
             await saveAppData(true);
@@ -2359,6 +2496,360 @@
                 showToast('Question hata diya gaya.', '🗑️');
                 closeConfirmModal();
             };
+        }
+
+        // ==========================================
+        // 4C. VEGETA SAIYAN WORKOUT & DIET TRACKER
+        // ==========================================
+        function getWorkoutDayStats(dateStr) {
+            const exercises = (appData.workoutPlan && appData.workoutPlan[activeWorkoutPhase]) || [];
+            const dietItems = appData.dietItems || [];
+            const dayWLogs = (appData.workoutLogs && appData.workoutLogs[dateStr]) || {};
+            const dayDLogs = (appData.dietLogs && appData.dietLogs[dateStr]) || [];
+
+            const exDone = exercises.filter(ex => dayWLogs[ex.id] && dayWLogs[ex.id].done).length;
+            const dietDone = dietItems.filter(m => dayDLogs.includes(m.id)).length;
+
+            return {
+                exTotal: exercises.length,
+                exDone,
+                dietTotal: dietItems.length,
+                dietDone,
+                total: exercises.length + dietItems.length,
+                done: exDone + dietDone
+            };
+        }
+
+        function selectWorkoutPhase(phaseKey) {
+            activeWorkoutPhase = phaseKey;
+            renderWorkoutAndDiet();
+        }
+
+        function renderWorkoutAndDiet() {
+            // Update phase buttons
+            ['phase1', 'phase2', 'phase3'].forEach(pk => {
+                const btn = document.getElementById(`phaseBtn_${pk}`);
+                if (!btn) return;
+                if (pk === activeWorkoutPhase) {
+                    btn.className = 'p-2.5 rounded-xl border text-left transition bg-orange-600 border-orange-600 text-white shadow-xs';
+                } else {
+                    btn.className = 'p-2.5 rounded-xl border text-left transition bg-slatewarm-50 border-slatewarm-200 text-slatewarm-700 hover:bg-orange-50';
+                }
+            });
+
+            document.getElementById('activePhaseGoalText').textContent = PHASE_META[activeWorkoutPhase] || '';
+
+            const stats = getWorkoutDayStats(selectedDate);
+            const overallPct = stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0;
+            document.getElementById('workoutProgressText').textContent = `${stats.done} / ${stats.total} Exercises & Meals Done`;
+            document.getElementById('workoutProgressPercent').textContent = `${overallPct}%`;
+            document.getElementById('workoutProgressBar').style.width = `${overallPct}%`;
+            document.getElementById('workoutExCountBadge').textContent = `${stats.exDone}/${stats.exTotal} Done`;
+            document.getElementById('dietCountBadge').textContent = `${stats.dietDone}/${stats.dietTotal} Meals`;
+
+            // Render Exercises
+            const exContainer = document.getElementById('workoutExercisesContainer');
+            const exercises = (appData.workoutPlan && appData.workoutPlan[activeWorkoutPhase]) || [];
+            const dayWLogs = (appData.workoutLogs && appData.workoutLogs[selectedDate]) || {};
+            const dayWSaved = (appData.workoutSavedRupees && appData.workoutSavedRupees[selectedDate]) || [];
+
+            if (exercises.length === 0) {
+                exContainer.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-dashed border-slatewarm-300 text-center text-xs text-slatewarm-500">Is phase mein koi exercise nahi hai. "+ Exercise" se add karein.</div>`;
+            } else {
+                exContainer.innerHTML = exercises.map(ex => {
+                    const logObj = dayWLogs[ex.id] || { done: false, actual: '' };
+                    const isDone = Boolean(logObj.done);
+                    const isRupeeSaved = dayWSaved.includes(ex.id);
+
+                    return `
+                        <article class="bg-white rounded-2xl p-4 border transition shadow-sm space-y-2.5 ${isDone ? 'border-orange-300 ring-1 ring-orange-500/15' : 'border-slatewarm-200'}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div onclick="toggleWorkoutExercise('${ex.id}')" class="flex items-start gap-3 cursor-pointer flex-1">
+                                    <button type="button" class="w-7 h-7 rounded-full flex items-center justify-center border-2 mt-0.5 shrink-0 transition ${
+                                        isDone ? 'bg-orange-600 border-orange-600 text-white' : 'bg-white border-slatewarm-300 text-slatewarm-400'
+                                    }">
+                                        ${isDone ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : `<i data-lucide="dumbbell" class="w-3.5 h-3.5"></i>`}
+                                    </button>
+                                    <div>
+                                        <h5 class="font-display font-bold text-sm text-slatewarm-900 ${isDone ? 'line-through text-slatewarm-500' : ''}">${escapeHTML(ex.name)}</h5>
+                                        <p class="text-xs font-semibold text-orange-700">${escapeHTML(ex.target)}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${isDone ? `
+                                        <button type="button" onclick="toggleWorkoutRupeeSaved('${ex.id}')"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                                                isRupeeSaved ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'
+                                            }">
+                                            ${isRupeeSaved ? `<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i><span>₹1 Saved</span>` : `<span>₹1 Save Kiya?</span>`}
+                                        </button>
+                                    ` : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slatewarm-100 text-slatewarm-400">₹1</span>`}
+                                    <button type="button" onclick="openWorkoutItemModal('${ex.id}')" class="p-1.5 rounded-lg hover:bg-slatewarm-100 text-slatewarm-400 hover:text-slatewarm-700" title="Edit">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="deleteWorkoutItem('${ex.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-slatewarm-400 hover:text-red-600" title="Remove">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="pl-10">
+                                <input type="text" value="${escapeHTML(logObj.actual || '')}"
+                                    onchange="saveWorkoutActualReps('${ex.id}', this.value)"
+                                    placeholder="Actual reps / time note karein (e.g. 3×8 full pushups)"
+                                    class="w-full h-9 px-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white">
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            // Render Weekly Tracker Table
+            const tbody = document.getElementById('weeklyTrackerTableBody');
+            tbody.innerHTML = (appData.weeklyTracker || []).map(w => `
+                <tr class="${w.done ? 'bg-emerald-50/50' : ''}">
+                    <td class="py-2 pr-2 font-bold text-slatewarm-900 whitespace-nowrap">${escapeHTML(w.week)}</td>
+                    <td class="py-2 pr-2 text-slatewarm-600 whitespace-nowrap">${escapeHTML(w.dates)}</td>
+                    <td class="py-2 pr-2 text-slatewarm-700">${escapeHTML(w.pushupType)}</td>
+                    <td class="py-2 pr-2 text-slatewarm-700">${escapeHTML(w.redGreen)}</td>
+                    <td class="py-2 pr-2 text-slatewarm-700">${escapeHTML(w.blueYellow)}</td>
+                    <td class="py-2 pr-2 text-slatewarm-700">${escapeHTML(w.plank)}</td>
+                    <td class="py-2 text-center">
+                        <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleWeeklyTrackerRow('${w.id}')"
+                            class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                    </td>
+                </tr>
+            `).join('');
+
+            // Render Diet Items
+            const dietContainer = document.getElementById('dietItemsContainer');
+            const dietItems = appData.dietItems || [];
+            const dayDLogs = (appData.dietLogs && appData.dietLogs[selectedDate]) || [];
+            const dayDSaved = (appData.dietSavedRupees && appData.dietSavedRupees[selectedDate]) || [];
+
+            if (dietItems.length === 0) {
+                dietContainer.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-dashed border-slatewarm-300 text-center text-xs text-slatewarm-500">Koi diet meal nahi hai. "+ Diet Meal" se add karein.</div>`;
+            } else {
+                dietContainer.innerHTML = dietItems.map(meal => {
+                    const isDone = dayDLogs.includes(meal.id);
+                    const isRupeeSaved = dayDSaved.includes(meal.id);
+
+                    return `
+                        <article class="bg-white rounded-2xl p-4 border transition shadow-sm ${isDone ? 'border-emerald-300 ring-1 ring-emerald-500/15' : 'border-slatewarm-200'}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div onclick="toggleDietMeal('${meal.id}')" class="flex items-start gap-3 cursor-pointer flex-1">
+                                    <button type="button" class="w-7 h-7 rounded-full flex items-center justify-center border-2 mt-0.5 shrink-0 transition ${
+                                        isDone ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slatewarm-300 text-slatewarm-400'
+                                    }">
+                                        ${isDone ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : `<i data-lucide="utensils" class="w-3.5 h-3.5"></i>`}
+                                    </button>
+                                    <div>
+                                        <h5 class="font-display font-bold text-sm text-slatewarm-900 ${isDone ? 'line-through text-slatewarm-500' : ''}">${escapeHTML(meal.title)}</h5>
+                                        <p class="text-xs text-slatewarm-600 mt-0.5 leading-relaxed">${escapeHTML(meal.details)}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${isDone ? `
+                                        <button type="button" onclick="toggleDietRupeeSaved('${meal.id}')"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                                                isRupeeSaved ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'
+                                            }">
+                                            ${isRupeeSaved ? `<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i><span>₹1 Saved</span>` : `<span>₹1 Save Kiya?</span>`}
+                                        </button>
+                                    ` : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slatewarm-100 text-slatewarm-400">₹1</span>`}
+                                    <button type="button" onclick="openDietItemModal('${meal.id}')" class="p-1.5 rounded-lg hover:bg-slatewarm-100 text-slatewarm-400 hover:text-slatewarm-700" title="Edit">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="deleteDietItem('${meal.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-slatewarm-400 hover:text-red-600" title="Remove">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            updateRupeeSummaryUI();
+            lucide.createIcons();
+        }
+
+        async function toggleWorkoutExercise(exId) {
+            if (!appData.workoutLogs) appData.workoutLogs = {};
+            if (!appData.workoutLogs[selectedDate]) appData.workoutLogs[selectedDate] = {};
+            if (!appData.workoutLogs[selectedDate][exId]) appData.workoutLogs[selectedDate][exId] = { done: false, actual: '' };
+
+            const curr = appData.workoutLogs[selectedDate][exId].done;
+            appData.workoutLogs[selectedDate][exId].done = !curr;
+
+            if (curr && appData.workoutSavedRupees && appData.workoutSavedRupees[selectedDate]) {
+                appData.workoutSavedRupees[selectedDate] = appData.workoutSavedRupees[selectedDate].filter(id => id !== exId);
+            } else if (!curr) {
+                showToast('Exercise poori! ₹1 Gullak mein add ho gaya 💪', '🪙');
+            }
+
+            renderAll();
+            await saveAppData(true);
+        }
+
+        async function toggleWorkoutRupeeSaved(exId) {
+            if (!appData.workoutSavedRupees) appData.workoutSavedRupees = {};
+            if (!appData.workoutSavedRupees[selectedDate]) appData.workoutSavedRupees[selectedDate] = [];
+            const arr = appData.workoutSavedRupees[selectedDate];
+            const idx = arr.indexOf(exId);
+            if (idx > -1) arr.splice(idx, 1);
+            else { arr.push(exId); showToast('₹1 Gullak mein save mark ho gaya!', '💰'); }
+            renderAll();
+            await saveAppData(true);
+        }
+
+        async function saveWorkoutActualReps(exId, val) {
+            if (!appData.workoutLogs) appData.workoutLogs = {};
+            if (!appData.workoutLogs[selectedDate]) appData.workoutLogs[selectedDate] = {};
+            if (!appData.workoutLogs[selectedDate][exId]) appData.workoutLogs[selectedDate][exId] = { done: false, actual: '' };
+            appData.workoutLogs[selectedDate][exId].actual = val.trim();
+            await saveAppData(true);
+        }
+
+        async function toggleWeeklyTrackerRow(wId) {
+            const row = (appData.weeklyTracker || []).find(r => r.id === wId);
+            if (row) {
+                row.done = !row.done;
+                renderAll();
+                await saveAppData(true);
+            }
+        }
+
+        async function toggleDietMeal(mealId) {
+            if (!appData.dietLogs) appData.dietLogs = {};
+            if (!appData.dietLogs[selectedDate]) appData.dietLogs[selectedDate] = [];
+            const arr = appData.dietLogs[selectedDate];
+            const idx = arr.indexOf(mealId);
+            if (idx > -1) {
+                arr.splice(idx, 1);
+                if (appData.dietSavedRupees && appData.dietSavedRupees[selectedDate]) {
+                    appData.dietSavedRupees[selectedDate] = appData.dietSavedRupees[selectedDate].filter(id => id !== mealId);
+                }
+            } else {
+                arr.push(mealId);
+                showToast('Meal complete! ₹1 Gullak mein add ho gaya 🍚', '🪙');
+            }
+            renderAll();
+            await saveAppData(true);
+        }
+
+        async function toggleDietRupeeSaved(mealId) {
+            if (!appData.dietSavedRupees) appData.dietSavedRupees = {};
+            if (!appData.dietSavedRupees[selectedDate]) appData.dietSavedRupees[selectedDate] = [];
+            const arr = appData.dietSavedRupees[selectedDate];
+            const idx = arr.indexOf(mealId);
+            if (idx > -1) arr.splice(idx, 1);
+            else { arr.push(mealId); showToast('₹1 Gullak mein save mark ho gaya!', '💰'); }
+            renderAll();
+            await saveAppData(true);
+        }
+
+        // Add/Edit/Delete Workout Exercise
+        function openWorkoutItemModal(exId = null) {
+            const modal = document.getElementById('workoutItemModal');
+            if (exId) {
+                const ex = (appData.workoutPlan[activeWorkoutPhase] || []).find(x => x.id === exId);
+                if (!ex) return;
+                document.getElementById('workoutModalTitle').textContent = 'Edit Workout Exercise';
+                document.getElementById('editWorkoutExId').value = ex.id;
+                document.getElementById('workoutExNameInput').value = ex.name;
+                document.getElementById('workoutExTargetInput').value = ex.target;
+            } else {
+                document.getElementById('workoutModalTitle').textContent = 'Add Workout Exercise';
+                document.getElementById('editWorkoutExId').value = '';
+                document.getElementById('workoutExNameInput').value = '';
+                document.getElementById('workoutExTargetInput').value = '';
+            }
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeWorkoutItemModal() {
+            document.getElementById('workoutItemModal').classList.add('hidden');
+        }
+
+        async function saveWorkoutItemForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editWorkoutExId').value;
+            const name = document.getElementById('workoutExNameInput').value.trim();
+            const target = document.getElementById('workoutExTargetInput').value.trim();
+            if (!name || !target) return;
+
+            if (!appData.workoutPlan[activeWorkoutPhase]) appData.workoutPlan[activeWorkoutPhase] = [];
+            const list = appData.workoutPlan[activeWorkoutPhase];
+
+            if (editId) {
+                const idx = list.findIndex(x => x.id === editId);
+                if (idx > -1) list[idx] = { ...list[idx], name, target };
+            } else {
+                list.push({ id: 'ex_' + Date.now(), name, target });
+            }
+            closeWorkoutItemModal();
+            renderAll();
+            await saveAppData(true);
+            showToast('Exercise save ho gayi!', '💪');
+        }
+
+        async function deleteWorkoutItem(exId) {
+            appData.workoutPlan[activeWorkoutPhase] = (appData.workoutPlan[activeWorkoutPhase] || []).filter(x => x.id !== exId);
+            renderAll();
+            await saveAppData(true);
+            showToast('Exercise hata di gayi.', '🗑️');
+        }
+
+        // Add/Edit/Delete Diet Meal
+        function openDietItemModal(mealId = null) {
+            const modal = document.getElementById('dietItemModal');
+            if (mealId) {
+                const meal = (appData.dietItems || []).find(m => m.id === mealId);
+                if (!meal) return;
+                document.getElementById('dietModalTitle').textContent = 'Edit Diet Meal';
+                document.getElementById('editDietItemId').value = meal.id;
+                document.getElementById('dietTitleInput').value = meal.title;
+                document.getElementById('dietDetailsInput').value = meal.details;
+            } else {
+                document.getElementById('dietModalTitle').textContent = 'Add Diet Meal';
+                document.getElementById('editDietItemId').value = '';
+                document.getElementById('dietTitleInput').value = '';
+                document.getElementById('dietDetailsInput').value = '';
+            }
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDietItemModal() {
+            document.getElementById('dietItemModal').classList.add('hidden');
+        }
+
+        async function saveDietItemForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editDietItemId').value;
+            const title = document.getElementById('dietTitleInput').value.trim();
+            const details = document.getElementById('dietDetailsInput').value.trim();
+            if (!title || !details) return;
+
+            if (!Array.isArray(appData.dietItems)) appData.dietItems = [];
+            if (editId) {
+                const idx = appData.dietItems.findIndex(m => m.id === editId);
+                if (idx > -1) appData.dietItems[idx] = { ...appData.dietItems[idx], title, details };
+            } else {
+                appData.dietItems.push({ id: 'diet_' + Date.now(), title, details });
+            }
+            closeDietItemModal();
+            renderAll();
+            await saveAppData(true);
+            showToast('Diet meal save ho gaya!', '🍚');
+        }
+
+        async function deleteDietItem(mealId) {
+            appData.dietItems = (appData.dietItems || []).filter(m => m.id !== mealId);
+            renderAll();
+            await saveAppData(true);
+            showToast('Diet meal hata diya gaya.', '🗑️');
         }
 
         // ==========================================
@@ -2414,9 +2905,7 @@
             row.dataset.stepId = existingId || ('step_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
 
             row.innerHTML = `
-                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-bold flex items-center justify-center shrink-0 step-num">
-                    ${stepCount}
-                </span>
+                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-bold flex items-center justify-center shrink-0 step-num">${stepCount}</span>
                 <select class="step-slot-select h-10 px-2 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs font-semibold text-slatewarm-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
                     <option value="any" ${slot === 'any' ? 'selected' : ''}>Any</option>
                     <option value="night" ${slot === 'night' ? 'selected' : ''}>🌙 Night</option>
@@ -2445,9 +2934,7 @@
 
         function renumberStepInputs() {
             const rows = document.querySelectorAll('#microStepsBuilder .step-input-row');
-            rows.forEach((row, idx) => {
-                row.querySelector('.step-num').textContent = idx + 1;
-            });
+            rows.forEach((row, idx) => { row.querySelector('.step-num').textContent = idx + 1; });
         }
 
         async function saveHabitForm(e) {
@@ -2463,13 +2950,7 @@
             stepRows.forEach(row => {
                 const text = row.querySelector('input').value.trim();
                 const slot = row.querySelector('.step-slot-select').value || 'any';
-                if (text) {
-                    steps.push({
-                        id: row.dataset.stepId,
-                        text,
-                        slot
-                    });
-                }
+                if (text) steps.push({ id: row.dataset.stepId, text, slot });
             });
 
             if (!title || steps.length === 0) {
@@ -2479,19 +2960,10 @@
 
             if (editId) {
                 const idx = appData.habits.findIndex(h => h.id === editId);
-                if (idx > -1) {
-                    appData.habits[idx] = { ...appData.habits[idx], title, icon, trigger, overnight, steps };
-                }
+                if (idx > -1) appData.habits[idx] = { ...appData.habits[idx], title, icon, trigger, overnight, steps };
                 showToast('Aadat update ho gayi!', '✨');
             } else {
-                appData.habits.push({
-                    id: 'habit_' + Date.now(),
-                    title,
-                    icon,
-                    trigger,
-                    overnight,
-                    steps
-                });
+                appData.habits.push({ id: 'habit_' + Date.now(), title, icon, trigger, overnight, steps });
                 showToast('Nayi habit chain jud gayi!', '🎉');
             }
 
@@ -2501,7 +2973,6 @@
             await saveAppData(true);
         }
 
-        // Delete confirmation flow
         let habitToDeleteId = null;
         function askDeleteHabit(habitId) {
             habitToDeleteId = habitId;
@@ -2554,31 +3025,19 @@
             if (!isConfigured) {
                 dot.className = 'w-2 h-2 rounded-full bg-slatewarm-400';
                 if (headerText) headerText.textContent = 'Auto-Sync';
-                if (badge) {
-                    badge.textContent = 'Local Only';
-                    badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slatewarm-200 text-slatewarm-600';
-                }
+                if (badge) { badge.textContent = 'Local Only'; badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slatewarm-200 text-slatewarm-600'; }
             } else if (syncState === 'syncing') {
                 dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
                 if (headerText) headerText.textContent = 'Syncing...';
-                if (badge) {
-                    badge.textContent = 'Syncing...';
-                    badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-                }
+                if (badge) { badge.textContent = 'Syncing...'; badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800'; }
             } else if (syncState === 'error') {
                 dot.className = 'w-2 h-2 rounded-full bg-red-500';
                 if (headerText) headerText.textContent = 'Sync Error';
-                if (badge) {
-                    badge.textContent = 'Sync Error';
-                    badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700';
-                }
+                if (badge) { badge.textContent = 'Sync Error'; badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700'; }
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-brand-500';
                 if (headerText) headerText.textContent = 'Auto-Synced';
-                if (badge) {
-                    badge.textContent = `Connected (${syncConfig.branch})`;
-                    badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800';
-                }
+                if (badge) { badge.textContent = `Connected (${syncConfig.branch})`; badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800'; }
             }
 
             if (lastSyncEl) {
@@ -2591,7 +3050,6 @@
             }
         }
 
-        // UTF-8 safe Base64 helpers for GitHub Contents API
         function utf8ToBase64(str) {
             const bytes = new TextEncoder().encode(str);
             let bin = '';
@@ -2606,13 +3064,8 @@
             return new TextDecoder().decode(bytes);
         }
 
-        // Ensure target `data` branch exists in repo without touching `main`
         async function ensureDataBranchExists(token, repo, branch) {
-            const headers = {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/vnd.github+json'
-            };
-
+            const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
             const branchRes = await fetch(`https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`, { headers });
             if (branchRes.ok) return true;
 
@@ -2630,19 +3083,14 @@
                 const createRefRes = await fetch(`https://api.github.com/repos/${repo}/git/refs`, {
                     method: 'POST',
                     headers: { ...headers, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        ref: `refs/heads/${branch}`,
-                        sha: baseSha
-                    })
+                    body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseSha })
                 });
                 if (!createRefRes.ok) throw new Error(`"${branch}" branch create nahi ho payi`);
                 return true;
             }
-
             throw new Error(`Branch check error: ${branchRes.status}`);
         }
 
-        // Auto-Pull latest encrypted data from `data` branch
         async function autoPullFromDataBranch(silent = true) {
             if (!syncConfig.token || !syncConfig.repo || !syncConfig.branch) return;
             if (isSyncingNow || !navigator.onLine) return;
@@ -2657,17 +3105,12 @@
 
                 const url = `https://api.github.com/repos/${repo}/contents/${DATA_FILE_PATH}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
                 const res = await fetch(url, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/vnd.github+json'
-                    }
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
                 });
 
                 if (res.status === 404) {
                     isSyncingNow = false;
-                    if (isVaultUnlocked) {
-                        await autoPushToDataBranch(silent);
-                    }
+                    if (isVaultUnlocked) await autoPushToDataBranch(silent);
                     return;
                 }
 
@@ -2722,19 +3165,11 @@
             }
         }
 
-        // Auto-Push encrypted envelope to `data` branch
         async function autoPushToDataBranch(silent = true, preEncryptedEnvelope = null) {
             if (!syncConfig.token || !syncConfig.repo || !syncConfig.branch) return;
             if (!isVaultUnlocked || !activeMasterPassword) return;
-            if (!navigator.onLine) {
-                syncState = 'error';
-                updateSyncStatusUI();
-                return;
-            }
-            if (isSyncingNow) {
-                scheduleAutoPush(preEncryptedEnvelope);
-                return;
-            }
+            if (!navigator.onLine) { syncState = 'error'; updateSyncStatusUI(); return; }
+            if (isSyncingNow) { scheduleAutoPush(preEncryptedEnvelope); return; }
 
             isSyncingNow = true;
             syncState = 'syncing';
@@ -2744,18 +3179,11 @@
                 const { token, repo, branch } = syncConfig;
                 await ensureDataBranchExists(token, repo, branch);
 
-                const headers = {
-                    'Authorization': `Bearer ${token}`,
-                    'Accept': 'application/vnd.github+json',
-                    'Content-Type': 'application/json'
-                };
+                const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
 
                 let existingSha = null;
                 const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/${DATA_FILE_PATH}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Accept': 'application/vnd.github+json'
-                    }
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
                 });
                 if (getRes.ok) {
                     const existingFile = await getRes.json();
@@ -2763,7 +3191,6 @@
                 }
 
                 const envelopeToUpload = preEncryptedEnvelope || await encryptPayload(appData, activeMasterPassword);
-
                 const bodyPayload = {
                     message: `Encrypted auto-sync Micro Habits 144 (${new Date().toISOString()})`,
                     content: utf8ToBase64(JSON.stringify(envelopeToUpload, null, 2)),
@@ -2797,9 +3224,7 @@
         function scheduleAutoPush(preEncryptedEnvelope = null) {
             if (!syncConfig.token || !syncConfig.repo || !syncConfig.branch) return;
             clearTimeout(autoPushTimer);
-            autoPushTimer = setTimeout(() => {
-                autoPushToDataBranch(true, preEncryptedEnvelope);
-            }, 900);
+            autoPushTimer = setTimeout(() => { autoPushToDataBranch(true, preEncryptedEnvelope); }, 900);
         }
 
         async function saveAndEnableAutoSync() {
@@ -2807,10 +3232,7 @@
             const repo = document.getElementById('ghRepoInput').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/, '');
             const branch = document.getElementById('ghBranchInput').value.trim() || 'data';
 
-            if (!token || !repo) {
-                showToast('Kripya GitHub Token aur Repository (owner/repo) daalein!', '⚠️');
-                return;
-            }
+            if (!token || !repo) { showToast('Kripya GitHub Token aur Repository (owner/repo) daalein!', '⚠️'); return; }
 
             const btn = document.getElementById('saveSyncBtn');
             const origHTML = btn.innerHTML;
@@ -2825,9 +3247,7 @@
             btn.disabled = false;
             btn.innerHTML = origHTML;
             lucide.createIcons();
-            if (syncState === 'synced') {
-                closeSyncModal();
-            }
+            if (syncState === 'synced') closeSyncModal();
         }
 
         function disconnectAutoSync() {
@@ -2838,7 +3258,6 @@
             showToast('GitHub Auto-Sync disconnect kar diya gaya.', '🔌');
         }
 
-        // Offline Encrypted JSON Export & Import
         async function exportJSON() {
             if (!activeMasterPassword) return;
             const envelope = await encryptPayload(appData, activeMasterPassword);
@@ -2863,7 +3282,6 @@
             reader.onload = async function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-
                     if (isEncryptedEnvelope(parsed)) {
                         if (!isVaultUnlocked) {
                             localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
@@ -2873,14 +3291,10 @@
                             return;
                         }
                         const decrypted = await decryptPayload(parsed, activeMasterPassword);
-                        if (!Array.isArray(decrypted.habits) || typeof decrypted.logs !== 'object') {
-                            throw new Error('Invalid decrypted data');
-                        }
+                        if (!Array.isArray(decrypted.habits) || typeof decrypted.logs !== 'object') throw new Error('Invalid decrypted data');
                         appData = ensureAppDataSchema(decrypted);
                     } else {
-                        if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
-                            throw new Error('Invalid JSON structure');
-                        }
+                        if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') throw new Error('Invalid JSON structure');
                         appData = ensureAppDataSchema(parsed);
                     }
 
@@ -2901,15 +3315,7 @@
         // ==========================================
         function escapeHTML(str) {
             if (!str) return '';
-            return str.replace(/[&<>"']/g, function(m) {
-                return {
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#39;'
-                }[m];
-            });
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
 
         let toastTimer = null;
@@ -2919,12 +3325,8 @@
             document.getElementById('toastIcon').textContent = icon;
             toast.classList.remove('hidden');
             toast.classList.add('flex');
-
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 3000);
+            toastTimer = setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('flex'); }, 3000);
         }
 
         function renderAll() {
@@ -2932,23 +3334,18 @@
             renderDateControls();
             renderHabits();
             renderSpiritualDiary();
+            renderWorkoutAndDiet();
             updateSyncStatusUI();
         }
 
-        // Background auto-pull on page load, tab focus, and network reconnect
-        window.addEventListener('focus', () => {
-            if (isVaultUnlocked) autoPullFromDataBranch(true);
-        });
-        window.addEventListener('online', () => {
-            if (isVaultUnlocked) autoPullFromDataBranch(true);
-        });
+        window.addEventListener('focus', () => { if (isVaultUnlocked) autoPullFromDataBranch(true); });
+        window.addEventListener('online', () => { if (isVaultUnlocked) autoPullFromDataBranch(true); });
 
         window.onload = async function() {
             initVaultGateUI();
             updateSyncStatusUI();
             lucide.createIcons();
 
-            // Auto-unlock if user already entered password within last 24 hours of activity
             const autoUnlocked = await tryAutoRestoreSessionOnBoot();
             if (!autoUnlocked) {
                 setTimeout(() => {
