@@ -328,9 +328,12 @@
 
                 <!-- Unified ₹1 Gullak Mirror + Bulk Save inside Workout Tab -->
                 <div class="pt-2.5 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <span class="px-2 py-1 rounded-lg bg-orange-50 border border-orange-200 text-orange-800 text-[11px] font-bold" id="workoutActivePlanBadge">
-                            🔥 80-Day Plan (3 Dec – 20 Feb)
+                            🔥 80-Day Plan
+                        </span>
+                        <span class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-bold hidden" id="workoutDayCounterBadge">
+                            Day 1 / 80
                         </span>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -461,7 +464,7 @@
                         <button type="button" onclick="openTrainingPlanModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slatewarm-900 hover:bg-slatewarm-800 text-white text-xs font-bold transition">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Plan
                         </button>
-                        <button type="button" onclick="openTrainingPlanModal(activeTrainingPlanId)" class="p-1.5 rounded-xl bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-600 transition" title="Edit Active Plan">
+                        <button type="button" onclick="openTrainingPlanModal(activeTrainingPlanId)" class="p-1.5 rounded-xl bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-600 transition" title="Edit Active Plan & Dates">
                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                         </button>
                         <button type="button" onclick="askDeleteTrainingPlan(activeTrainingPlanId)" class="p-1.5 rounded-xl bg-slatewarm-100 hover:bg-red-50 text-slatewarm-500 hover:text-red-600 transition" title="Delete Active Plan">
@@ -780,14 +783,14 @@
     </div>
 
     <!-- =================================================== -->
-    <!-- MODAL 1F: Add / Edit Training Plan (Wing Chun, etc) -->
+    <!-- MODAL 1F: Add / Edit Training Plan (With Auto Dates) -->
     <!-- =================================================== -->
     <div id="trainingPlanModal" class="fixed inset-0 z-50 hidden bg-slatewarm-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slatewarm-200 max-h-[92vh] flex flex-col overflow-hidden animate-pop">
             <div class="px-5 py-4 border-b border-slatewarm-100 flex items-center justify-between">
                 <div>
                     <h3 class="font-display font-bold text-lg text-slatewarm-900" id="trainingPlanModalTitle">New Training Plan</h3>
-                    <p class="text-xs text-slatewarm-500">Apna naya workout/skill plan banayein ya edit karein</p>
+                    <p class="text-xs text-slatewarm-500">Start/End date set karein — Phases aur Weekly Tracker auto-adjust honge</p>
                 </div>
                 <button onclick="closeTrainingPlanModal()" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -806,10 +809,30 @@
                     </select>
                     <input type="text" id="planNameInput" required placeholder="Plan Name (e.g. Wing Chun / Running)" class="flex-1 h-11 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
+
+                <!-- Start Date, End Date & Live Duration -->
+                <div class="bg-orange-50/70 p-3.5 rounded-2xl border border-orange-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-orange-900">Regime Dates & Duration</label>
+                        <span id="planDurationLiveBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-orange-600 text-white">80 Days • 11.4 Weeks</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slatewarm-700 mb-1">Start Date</label>
+                            <input type="date" id="planStartDateInput" required onchange="updatePlanDurationPreview()" class="w-full h-10 px-2.5 bg-white border border-orange-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slatewarm-700 mb-1">End Date</label>
+                            <input type="date" id="planEndDateInput" required onchange="updatePlanDurationPreview()" class="w-full h-10 px-2.5 bg-white border border-orange-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                    </div>
+                </div>
+
                 <div>
-                    <label class="block text-xs font-bold text-slatewarm-600 mb-1">Schedule / Frequency</label>
+                    <label class="block text-xs font-bold text-slatewarm-600 mb-1">Schedule / Frequency Note</label>
                     <input type="text" id="planScheduleInput" required placeholder="e.g. Tue, Thu, Sat — 25 to 30 mins" class="w-full h-10 px-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
                         <label class="block text-[11px] font-bold text-slatewarm-600 mb-1">Phase 1 Label</label>
@@ -830,7 +853,7 @@
                 </div>
                 <div class="flex gap-2.5 pt-1">
                     <button type="button" onclick="closeTrainingPlanModal()" class="flex-1 py-2.5 rounded-xl bg-slatewarm-100 text-slatewarm-700 text-xs font-semibold">Cancel</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slatewarm-900 hover:bg-slatewarm-800 text-white text-xs font-semibold">Save Plan</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slatewarm-900 hover:bg-slatewarm-800 text-white text-xs font-semibold">Save & Auto-Adjust Dates</button>
                 </div>
             </form>
         </div>
@@ -1143,11 +1166,13 @@
             id: 'plan_vegeta',
             name: 'Vegeta Saiyan',
             icon: '⚡',
-            scheduleNote: '3 Days/Week (Mon, Wed, Fri) • 3 Dec 2026 – 20 Feb 2027',
+            startDate: '2026-12-03',
+            endDate: '2027-02-20',
+            scheduleNote: '3 Days/Week (Mon, Wed, Fri)',
             phases: {
                 phase1: {
                     label: 'Foundation',
-                    dates: '4 Dec – 27 Dec',
+                    dates: '3 Dec – 28 Dec',
                     goal: 'Goal: Sahi form seekhna aur joints ko strong karna. Agar full push-up na ho, toh Knee Push-ups karo. Rest: 90 sec.',
                     exercises: [
                         { id: 'p1_ex1', name: 'Red (Chest) & Green (Triceps)', target: '3 Sets × 5–8 reps' },
@@ -1159,7 +1184,7 @@
                 },
                 phase2: {
                     label: 'Saiyan Awakening',
-                    dates: '28 Dec – 24 Jan',
+                    dates: '29 Dec – 24 Jan',
                     goal: 'Goal: Knee push-ups se Full Push-ups par shift hona (pehle 3–4 full karo, baki knee par complete karo). Rest: 60–75 sec.',
                     exercises: [
                         { id: 'p2_ex1', name: 'Red (Chest) & Green (Triceps)', target: '3 Sets × 8–12 reps' },
@@ -1184,9 +1209,9 @@
             },
             weeklyHeaders: ['Week', 'Dates', 'Push-up', 'Red/Green', 'Blue/Yellow', 'Plank'],
             weeklyTracker: [
-                { id: 'w1_2', week: 'W1–W2', dates: 'Dec 4 – Dec 13', c3: 'Knee', c4: '5–6 reps', c5: '5 reps', c6: '20–25s', done: false },
-                { id: 'w3_4', week: 'W3–W4', dates: 'Dec 14 – Dec 27', c3: 'Knee', c4: '7–8 reps', c5: '6–7 reps', c6: '30s', done: false },
-                { id: 'w5_6', week: 'W5–W6', dates: 'Dec 28 – Jan 10', c3: 'Mix (Full + Knee)', c4: '8–10 reps', c5: '7–8 reps', c6: '35s', done: false },
+                { id: 'w1_2', week: 'W1–W2', dates: 'Dec 3 – Dec 15', c3: 'Knee', c4: '5–6 reps', c5: '5 reps', c6: '20–25s', done: false },
+                { id: 'w3_4', week: 'W3–W4', dates: 'Dec 16 – Dec 28', c3: 'Knee', c4: '7–8 reps', c5: '6–7 reps', c6: '30s', done: false },
+                { id: 'w5_6', week: 'W5–W6', dates: 'Dec 29 – Jan 10', c3: 'Mix (Full + Knee)', c4: '8–10 reps', c5: '7–8 reps', c6: '35s', done: false },
                 { id: 'w7_8', week: 'W7–W8', dates: 'Jan 11 – Jan 24', c3: 'Full Push-ups', c4: '10–12 reps', c5: '9–10 reps', c6: '40s', done: false },
                 { id: 'w9_10', week: 'W9–W10', dates: 'Jan 25 – Feb 7', c3: 'Full (Slow)', c4: '12–14 reps', c5: '10–11 reps', c6: '50s', done: false },
                 { id: 'w11_12', week: 'W11–W12', dates: 'Feb 8 – Feb 20', c3: 'Full (4 Sets)', c4: '15+ reps', c5: '12+ reps', c6: '60s', done: false }
@@ -1202,11 +1227,13 @@
             id: 'plan_wingchun',
             name: 'Wing Chun',
             icon: '🥋',
-            scheduleNote: 'Tue, Thu, Sat — 25 to 30 mins • 3 Dec 2026 – 20 Feb 2027',
+            startDate: '2026-12-03',
+            endDate: '2027-02-20',
+            scheduleNote: 'Tue, Thu, Sat — 25 to 30 mins',
             phases: {
                 phase1: {
                     label: 'Stance & Form',
-                    dates: '3 Dec – 26 Dec',
+                    dates: '3 Dec – 28 Dec',
                     goal: 'Goal: Sahi posture, centerline samajhna, aur haathon ko relax rakhna. Sandbag par sirf light touch / open palm strikes.',
                     exercises: [
                         { id: 'wc_p1_1', name: 'Warm-up (Joint Rotations)', target: '3 mins • Wrist, elbow, shoulder rotations' },
@@ -1218,7 +1245,7 @@
                 },
                 phase2: {
                     label: 'Speed & Footwork',
-                    dates: '29 Dec – 23 Jan',
+                    dates: '29 Dec – 24 Jan',
                     goal: 'Goal: Stance mein move karna (Triangle Step) aur blocks ko punches ke saath jodna.',
                     exercises: [
                         { id: 'wc_p2_1', name: 'Warm-up', target: '3 mins • Joint rotations + light shoulder stretch' },
@@ -1229,7 +1256,7 @@
                 },
                 phase3: {
                     label: 'Power & Reflexes',
-                    dates: '26 Jan – 20 Feb',
+                    dates: '25 Jan – 20 Feb',
                     goal: 'Goal: Bina soche blocks aur punches flow mein chalana, aur short-range power (1-inch/3-inch punch basics) build karna.',
                     exercises: [
                         { id: 'wc_p3_1', name: 'Warm-up & Deep Stance', target: '5 mins • Joint rotations + 3 min deep stance' },
@@ -1242,12 +1269,12 @@
             },
             weeklyHeaders: ['Week', 'Dates', 'Stance Hold', 'Siu Nim Tau', 'Sandbag', 'Focus'],
             weeklyTracker: [
-                { id: 'wc_w1_2', week: 'W1–W2', dates: 'Dec 3 – Dec 12', c3: '2 mins', c4: 'Part 1 (Slow)', c5: '3 × 2 min', c6: 'Open Palms & Posture', done: false },
-                { id: 'wc_w3_4', week: 'W3–W4', dates: 'Dec 15 – Dec 26', c3: '3 mins', c4: 'Part 1 (Smooth)', c5: '3 × 2 min', c6: 'Elbow Down & Relaxation', done: false },
-                { id: 'wc_w5_6', week: 'W5–W6', dates: 'Dec 29 – Jan 9', c3: '3.5 mins', c4: 'Full Form', c5: '3 × 2.5 min', c6: 'Triangle Footwork', done: false },
-                { id: 'wc_w7_8', week: 'W7–W8', dates: 'Jan 12 – Jan 23', c3: '4 mins', c4: 'Full Form', c5: '3 × 2.5 min', c6: 'Pak Sao + Punch Combo', done: false },
-                { id: 'wc_w9_10', week: 'W9–W10', dates: 'Jan 26 – Feb 6', c3: '4 mins', c4: 'Full (Flow)', c5: '4 × 3 min', c6: 'Multi-Block Combos', done: false },
-                { id: 'wc_w11_12', week: 'W11–W12', dates: 'Feb 9 – Feb 20', c3: '5 mins', c4: 'Full (Mastery)', c5: '4 × 3 min', c6: 'Short-Range Snap & Speed', done: false }
+                { id: 'wc_w1_2', week: 'W1–W2', dates: 'Dec 3 – Dec 15', c3: '2 mins', c4: 'Part 1 (Slow)', c5: '3 × 2 min', c6: 'Open Palms & Posture', done: false },
+                { id: 'wc_w3_4', week: 'W3–W4', dates: 'Dec 16 – Dec 28', c3: '3 mins', c4: 'Part 1 (Smooth)', c5: '3 × 2 min', c6: 'Elbow Down & Relaxation', done: false },
+                { id: 'wc_w5_6', week: 'W5–W6', dates: 'Dec 29 – Jan 10', c3: '3.5 mins', c4: 'Full Form', c5: '3 × 2.5 min', c6: 'Triangle Footwork', done: false },
+                { id: 'wc_w7_8', week: 'W7–W8', dates: 'Jan 11 – Jan 24', c3: '4 mins', c4: 'Full Form', c5: '3 × 2.5 min', c6: 'Pak Sao + Punch Combo', done: false },
+                { id: 'wc_w9_10', week: 'W9–W10', dates: 'Jan 25 – Feb 7', c3: '4 mins', c4: 'Full (Flow)', c5: '4 × 3 min', c6: 'Multi-Block Combos', done: false },
+                { id: 'wc_w11_12', week: 'W11–W12', dates: 'Feb 8 – Feb 20', c3: '5 mins', c4: 'Full (Mastery)', c5: '4 × 3 min', c6: 'Short-Range Snap & Speed', done: false }
             ],
             goldenRules: [
                 'Tension = Slowness: Wing Chun mein agar shoulders tight karoge toh speed khatam ho jayegi. Punch maarte waqt haath relax rakho, sirf impact ke waqt mutthi tight karo.',
@@ -1377,7 +1404,6 @@
                 });
             });
 
-            // Migrate legacy workoutPlan / weeklyTracker into trainingPlans array
             if (!Array.isArray(obj.trainingPlans)) {
                 const vegeta = JSON.parse(JSON.stringify(DEFAULT_VEGETA_PLAN));
                 if (obj.workoutPlan) {
@@ -1397,11 +1423,14 @@
                 }
                 obj.trainingPlans = [vegeta, JSON.parse(JSON.stringify(DEFAULT_WING_CHUN_PLAN))];
             } else {
-                // Ensure Wing Chun is added if user only had Vegeta
                 const hasWingChun = obj.trainingPlans.some(p => p.id === 'plan_wingchun');
                 if (!hasWingChun && obj.trainingPlans.length === 1 && obj.trainingPlans[0].id === 'plan_vegeta') {
                     obj.trainingPlans.push(JSON.parse(JSON.stringify(DEFAULT_WING_CHUN_PLAN)));
                 }
+                obj.trainingPlans.forEach(p => {
+                    if (!p.startDate) p.startDate = '2026-12-03';
+                    if (!p.endDate) p.endDate = '2027-02-20';
+                });
             }
 
             if (!obj.workoutLogs || typeof obj.workoutLogs !== 'object') obj.workoutLogs = {};
@@ -2452,8 +2481,94 @@
         }
 
         // ==========================================
-        // 4C. MULTI-PLAN WORKOUT & DIET TRACKER (VEGETA + WING CHUN + CUSTOM)
+        // 4C. MULTI-PLAN WORKOUT & DIET TRACKER + AUTO DATE & DURATION ENGINE
         // ==========================================
+        function formatShortDate(dateObj) {
+            return dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        }
+
+        function formatFullShortDate(dateObj) {
+            return dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function getPlanDurationInfo(startStr, endStr) {
+            if (!startStr || !endStr) return { days: 80, weeks: '11.4', valid: false };
+            const s = new Date(startStr + 'T00:00:00');
+            const e = new Date(endStr + 'T00:00:00');
+            const diffDays = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
+            if (diffDays <= 0 || isNaN(diffDays)) return { days: 0, weeks: '0', valid: false };
+            return { days: diffDays, weeks: (diffDays / 7).toFixed(1), valid: true };
+        }
+
+        function recalculatePlanDates(plan, startStr, endStr) {
+            const info = getPlanDurationInfo(startStr, endStr);
+            if (!info.valid) return;
+
+            const s = new Date(startStr + 'T00:00:00');
+            const totalDays = info.days;
+
+            // 1. Auto-divide into 3 equal phases
+            const p1Days = Math.max(1, Math.round(totalDays / 3));
+            const p2Days = Math.max(1, Math.round(totalDays / 3));
+
+            const p1Start = new Date(s);
+            const p1End = new Date(s); p1End.setDate(p1End.getDate() + p1Days - 1);
+
+            const p2Start = new Date(p1End); p2Start.setDate(p2Start.getDate() + 1);
+            const p2End = new Date(p2Start); p2End.setDate(p2End.getDate() + p2Days - 1);
+
+            const p3Start = new Date(p2End); p3Start.setDate(p3Start.getDate() + 1);
+            const p3End = new Date(endStr + 'T00:00:00');
+
+            if (plan.phases) {
+                if (plan.phases.phase1) plan.phases.phase1.dates = `${formatShortDate(p1Start)} – ${formatShortDate(p1End)}`;
+                if (plan.phases.phase2) plan.phases.phase2.dates = `${formatShortDate(p2Start)} – ${formatShortDate(p2End)}`;
+                if (plan.phases.phase3) plan.phases.phase3.dates = `${formatShortDate(p3Start)} – ${formatShortDate(p3End)}`;
+            }
+
+            // 2. Auto-adjust Weekly Tracker rows across [startStr, endStr]
+            const numRows = (plan.weeklyTracker && plan.weeklyTracker.length > 0) ? plan.weeklyTracker.length : 6;
+            if (!Array.isArray(plan.weeklyTracker) || plan.weeklyTracker.length === 0) {
+                plan.weeklyTracker = [];
+                for (let i = 0; i < numRows; i++) {
+                    plan.weeklyTracker.push({
+                        id: `w_${Date.now()}_${i}`,
+                        week: `W${i * 2 + 1}–W${i * 2 + 2}`,
+                        dates: '',
+                        c3: '-', c4: '-', c5: '-', c6: '-',
+                        done: false
+                    });
+                }
+            }
+
+            const chunkDays = totalDays / numRows;
+            plan.weeklyTracker.forEach((row, idx) => {
+                const rStart = new Date(s);
+                rStart.setDate(rStart.getDate() + Math.round(idx * chunkDays));
+                const rEnd = new Date(s);
+                if (idx === numRows - 1) {
+                    rEnd.setTime(p3End.getTime());
+                } else {
+                    rEnd.setDate(rEnd.getDate() + Math.round((idx + 1) * chunkDays) - 1);
+                }
+                row.dates = `${formatShortDate(rStart)} – ${formatShortDate(rEnd)}`;
+            });
+        }
+
+        function updatePlanDurationPreview() {
+            const s = document.getElementById('planStartDateInput').value;
+            const e = document.getElementById('planEndDateInput').value;
+            const badge = document.getElementById('planDurationLiveBadge');
+            const info = getPlanDurationInfo(s, e);
+            if (info.valid) {
+                badge.textContent = `${info.days} Days • ${info.weeks} Weeks`;
+                badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-orange-600 text-white';
+            } else {
+                badge.textContent = 'Invalid Date Range';
+                badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-red-600 text-white';
+            }
+        }
+
         function getActiveTrainingPlan() {
             const plans = appData.trainingPlans || [];
             if (plans.length === 0) return null;
@@ -2493,7 +2608,6 @@
             const plansBar = document.getElementById('trainingPlansBar');
             const activePlan = getActiveTrainingPlan();
 
-            // Render Plan Switcher Pills
             plansBar.innerHTML = plans.map(p => {
                 const isSel = activePlan && p.id === activePlan.id;
                 return `
@@ -2508,9 +2622,34 @@
             }).join('');
 
             if (activePlan) {
+                const durInfo = getPlanDurationInfo(activePlan.startDate, activePlan.endDate);
+                const dateRangeText = (activePlan.startDate && activePlan.endDate)
+                    ? `${formatFullShortDate(new Date(activePlan.startDate + 'T00:00:00'))} – ${formatFullShortDate(new Date(activePlan.endDate + 'T00:00:00'))} (${durInfo.days} Days)`
+                    : '';
+
                 document.getElementById('activePlanTitleDisplay').textContent = `${activePlan.icon || '🏋️'} ${activePlan.name}`;
-                document.getElementById('activePlanScheduleDisplay').textContent = `${activePlan.scheduleNote || ''} • Har Exercise / Diet = ₹1 Save`;
-                document.getElementById('workoutActivePlanBadge').textContent = `${activePlan.icon || '🔥'} ${activePlan.name}`;
+                document.getElementById('activePlanScheduleDisplay').textContent = `${activePlan.scheduleNote ? activePlan.scheduleNote + ' • ' : ''}${dateRangeText}`;
+                document.getElementById('workoutActivePlanBadge').textContent = `${activePlan.icon || '🔥'} ${activePlan.name} (${durInfo.days}d)`;
+
+                // Live Day X / Y Counter
+                const dayBadge = document.getElementById('workoutDayCounterBadge');
+                if (durInfo.valid && activePlan.startDate) {
+                    const s = new Date(activePlan.startDate + 'T00:00:00');
+                    const sel = new Date(selectedDate + 'T00:00:00');
+                    const dayNum = Math.round((sel - s) / (1000 * 60 * 60 * 24)) + 1;
+                    if (dayNum >= 1 && dayNum <= durInfo.days) {
+                        dayBadge.textContent = `Day ${dayNum} / ${durInfo.days}`;
+                        dayBadge.classList.remove('hidden');
+                    } else if (dayNum < 1) {
+                        dayBadge.textContent = `Starts in ${Math.abs(dayNum) + 1}d`;
+                        dayBadge.classList.remove('hidden');
+                    } else {
+                        dayBadge.textContent = `Completed (${durInfo.days}d)`;
+                        dayBadge.classList.remove('hidden');
+                    }
+                } else {
+                    dayBadge.classList.add('hidden');
+                }
 
                 ['phase1', 'phase2', 'phase3'].forEach(pk => {
                     const pObj = activePlan.phases && activePlan.phases[pk];
@@ -2538,7 +2677,6 @@
             document.getElementById('workoutExCountBadge').textContent = `${stats.exDone}/${stats.exTotal} Done`;
             document.getElementById('dietCountBadge').textContent = `${stats.dietDone}/${stats.dietTotal} Meals`;
 
-            // Render Exercises
             const exContainer = document.getElementById('workoutExercisesContainer');
             const exercises = (activePlan && activePlan.phases && activePlan.phases[activeWorkoutPhase] && activePlan.phases[activeWorkoutPhase].exercises) || [];
             const dayWLogs = (appData.workoutLogs && appData.workoutLogs[selectedDate]) || {};
@@ -2585,7 +2723,6 @@
                 }).join('');
             }
 
-            // Render Weekly Tracker Table for active plan
             const weeklySec = document.getElementById('weeklyTrackerSection');
             const weeklyRows = (activePlan && activePlan.weeklyTracker) || [];
             if (weeklyRows.length === 0) {
@@ -2614,7 +2751,6 @@
                 `).join('');
             }
 
-            // Render Golden Rules for active plan
             const rulesSec = document.getElementById('planGoldenRulesSection');
             const rules = (activePlan && activePlan.goldenRules) || [];
             if (rules.length === 0) {
@@ -2625,7 +2761,6 @@
                 document.getElementById('planGoldenRulesList').innerHTML = rules.map(r => `<li>${escapeHTML(r)}</li>`).join('');
             }
 
-            // Render Diet Items
             const dietContainer = document.getElementById('dietItemsContainer');
             const dietItems = appData.dietItems || [];
             const dayDLogs = (appData.dietLogs && appData.dietLogs[selectedDate]) || [];
@@ -2742,7 +2877,6 @@
             await saveAppData(true);
         }
 
-        // Add/Edit/Delete Exercise in Active Plan
         function openWorkoutItemModal(exId = null) {
             const modal = document.getElementById('workoutItemModal');
             const plan = getActiveTrainingPlan();
@@ -2799,32 +2933,38 @@
             showToast('Exercise hata di gayi.', '🗑️');
         }
 
-        // Add/Edit/Delete Training Plans
         function openTrainingPlanModal(planId = null) {
             const modal = document.getElementById('trainingPlanModal');
             if (planId) {
                 const p = (appData.trainingPlans || []).find(x => x.id === planId);
                 if (!p) return;
-                document.getElementById('trainingPlanModalTitle').textContent = 'Edit Training Plan';
+                document.getElementById('trainingPlanModalTitle').textContent = 'Edit Training Plan & Dates';
                 document.getElementById('editPlanId').value = p.id;
                 document.getElementById('planIconInput').value = p.icon || '🏋️';
                 document.getElementById('planNameInput').value = p.name;
+                document.getElementById('planStartDateInput').value = p.startDate || TODAY_STR;
+                document.getElementById('planEndDateInput').value = p.endDate || TODAY_STR;
                 document.getElementById('planScheduleInput').value = p.scheduleNote || '';
                 document.getElementById('planP1Label').value = p.phases.phase1.label || 'Phase 1';
                 document.getElementById('planP2Label').value = p.phases.phase2.label || 'Phase 2';
                 document.getElementById('planP3Label').value = p.phases.phase3.label || 'Phase 3';
                 document.getElementById('planRulesInput').value = (p.goldenRules || []).join('\n');
             } else {
+                const defaultEnd = new Date();
+                defaultEnd.setDate(defaultEnd.getDate() + 79);
                 document.getElementById('trainingPlanModalTitle').textContent = 'Create New Training Plan';
                 document.getElementById('editPlanId').value = '';
                 document.getElementById('planIconInput').value = '🥋';
                 document.getElementById('planNameInput').value = '';
+                document.getElementById('planStartDateInput').value = TODAY_STR;
+                document.getElementById('planEndDateInput').value = getDateStr(defaultEnd);
                 document.getElementById('planScheduleInput').value = '3 Days/Week • 30 mins';
                 document.getElementById('planP1Label').value = 'Foundation';
                 document.getElementById('planP2Label').value = 'Intermediate';
                 document.getElementById('planP3Label').value = 'Mastery';
                 document.getElementById('planRulesInput').value = '';
             }
+            updatePlanDurationPreview();
             modal.classList.remove('hidden');
             lucide.createIcons();
         }
@@ -2836,44 +2976,57 @@
             const editId = document.getElementById('editPlanId').value;
             const icon = document.getElementById('planIconInput').value;
             const name = document.getElementById('planNameInput').value.trim();
+            const startDate = document.getElementById('planStartDateInput').value;
+            const endDate = document.getElementById('planEndDateInput').value;
             const scheduleNote = document.getElementById('planScheduleInput').value.trim();
             const p1Lbl = document.getElementById('planP1Label').value.trim() || 'Phase 1';
             const p2Lbl = document.getElementById('planP2Label').value.trim() || 'Phase 2';
             const p3Lbl = document.getElementById('planP3Label').value.trim() || 'Phase 3';
             const rules = document.getElementById('planRulesInput').value.split('\n').map(s => s.trim()).filter(Boolean);
 
-            if (!name) return;
+            const durInfo = getPlanDurationInfo(startDate, endDate);
+            if (!name || !durInfo.valid) {
+                showToast('Sahi Plan Name aur Start/End Date chunein!', '⚠️');
+                return;
+            }
 
             if (editId) {
                 const p = (appData.trainingPlans || []).find(x => x.id === editId);
                 if (p) {
                     p.icon = icon;
                     p.name = name;
+                    p.startDate = startDate;
+                    p.endDate = endDate;
                     p.scheduleNote = scheduleNote;
                     p.phases.phase1.label = p1Lbl;
                     p.phases.phase2.label = p2Lbl;
                     p.phases.phase3.label = p3Lbl;
                     p.goldenRules = rules;
+                    recalculatePlanDates(p, startDate, endDate);
                 }
-                showToast('Training plan update ho gaya!', '✨');
+                showToast(`Plan updated (${durInfo.days} Days) & dates auto-adjusted! ✨`, '📅');
             } else {
                 const newId = 'plan_' + Date.now();
-                appData.trainingPlans.push({
+                const newPlan = {
                     id: newId,
                     name,
                     icon,
+                    startDate,
+                    endDate,
                     scheduleNote,
                     phases: {
-                        phase1: { label: p1Lbl, dates: 'Weeks 1–4', goal: `Phase 1: ${p1Lbl}`, exercises: [] },
-                        phase2: { label: p2Lbl, dates: 'Weeks 5–8', goal: `Phase 2: ${p2Lbl}`, exercises: [] },
-                        phase3: { label: p3Lbl, dates: 'Weeks 9–12', goal: `Phase 3: ${p3Lbl}`, exercises: [] }
+                        phase1: { label: p1Lbl, dates: '', goal: `Phase 1: ${p1Lbl}`, exercises: [] },
+                        phase2: { label: p2Lbl, dates: '', goal: `Phase 2: ${p2Lbl}`, exercises: [] },
+                        phase3: { label: p3Lbl, dates: '', goal: `Phase 3: ${p3Lbl}`, exercises: [] }
                     },
                     weeklyHeaders: ['Week', 'Dates', 'Target 1', 'Target 2', 'Target 3', 'Focus'],
                     weeklyTracker: [],
                     goldenRules: rules
-                });
+                };
+                recalculatePlanDates(newPlan, startDate, endDate);
+                appData.trainingPlans.push(newPlan);
                 activeTrainingPlanId = newId;
-                showToast('Naya training plan ban gaya!', '🎉');
+                showToast(`Naya ${durInfo.days}-Day plan ban gaya! 🎉`, '📅');
             }
 
             closeTrainingPlanModal();
@@ -2900,7 +3053,6 @@
             };
         }
 
-        // Add/Edit/Delete Diet Meal
         function openDietItemModal(mealId = null) {
             const modal = document.getElementById('dietItemModal');
             if (mealId) {
