@@ -56,7 +56,6 @@
             color: #1c1917;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Smooth chain connector animation */
         .chain-line {
             transition: background-color 0.35s ease, height 0.35s ease;
         }
@@ -74,7 +73,6 @@
         .animate-pop {
             animation: popIn 0.3s ease-out forwards;
         }
-        /* Hide scrollbars cleanly where needed */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -136,7 +134,6 @@
                 </button>
             </form>
 
-            <!-- Optional Cloud Pull before unlock (for fresh device setup) -->
             <div class="pt-3 border-t border-slatewarm-100 flex items-center justify-between text-[11px] text-slatewarm-500">
                 <span>Naya device hai aur GitHub par data hai?</span>
                 <button type="button" onclick="openSyncModal(true)" class="font-bold text-brand-700 hover:underline">
@@ -192,9 +189,9 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-4 space-y-4">
 
-        <!-- Section Switcher Tabs (Habit Chains vs Spiritual Diary vs Workout & Diet) -->
+        <!-- Section Switcher Tabs -->
         <div class="bg-white p-1.5 rounded-2xl border border-slatewarm-200 shadow-2xs grid grid-cols-3 gap-1.5">
             <button type="button" onclick="switchActiveTab('habits')" id="tabBtnHabits"
                 class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-xs transition">
@@ -214,14 +211,13 @@
             </button>
         </div>
 
-        <!-- Shared Date Strip & Daily Overview Card (Unlimited History Navigation) -->
-        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-4">
+        <!-- Shared Date Strip & Daily Overview Card -->
+        <section class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slatewarm-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between gap-2">
                 <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-brand-600" id="selectedDateLabel">Aaj ki Chain</span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600" id="selectedDateLabel">Aaj ki Chain</span>
                     <div class="flex items-center gap-2">
-                        <h2 class="font-display font-bold text-lg sm:text-xl text-slatewarm-900" id="fullDateDisplay">Saturday, 28 Nov</h2>
-                        <!-- Direct Any-Date Calendar Jump -->
+                        <h2 class="font-display font-bold text-base sm:text-lg text-slatewarm-900" id="fullDateDisplay">Saturday, 28 Nov</h2>
                         <label class="p-1.5 rounded-lg bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-600 cursor-pointer transition" title="Kisi bhi date par jayein (Unlimited History)">
                             <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                             <input type="date" id="jumpDateInput" onchange="jumpToDate(this.value)" class="sr-only">
@@ -229,67 +225,69 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 bg-slatewarm-100 p-1 rounded-xl border border-slatewarm-200">
-                    <button onclick="shiftDate(-1)" class="p-2 rounded-lg hover:bg-white text-slatewarm-600 transition" aria-label="Pichla din" title="Pichla din (Unlimited)">
+                    <button onclick="shiftDate(-1)" class="p-1.5 rounded-lg hover:bg-white text-slatewarm-600 transition" aria-label="Pichla din" title="Pichla din (Unlimited)">
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
                     </button>
-                    <button onclick="selectToday()" id="todayBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slatewarm-800 shadow-xs transition">
+                    <button onclick="selectToday()" id="todayBtn" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white text-slatewarm-800 shadow-xs transition">
                         Aaj
                     </button>
-                    <button onclick="shiftDate(1)" id="nextDayBtn" class="p-2 rounded-lg hover:bg-white text-slatewarm-600 transition disabled:opacity-40" aria-label="Agla din">
+                    <button onclick="shiftDate(1)" id="nextDayBtn" class="p-1.5 rounded-lg hover:bg-white text-slatewarm-600 transition disabled:opacity-40" aria-label="Agla din">
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Rolling 7-Day Window Strip (Centered around selectedDate so unlimited past dates are visible) -->
-            <div class="grid grid-cols-7 gap-1.5 sm:gap-2 pt-1" id="weekStrip">
-                <!-- Populated by JS -->
-            </div>
+            <!-- Rolling 7-Day Window Strip -->
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2" id="weekStrip"></div>
 
-            <!-- HABITS OVERVIEW SUB-BAR (Visible in Habits Tab) -->
-            <div id="habitsOverviewBlock" class="space-y-4">
-                <!-- Overall Progress Bar -->
-                <div class="pt-1">
-                    <div class="flex justify-between items-center text-xs font-medium mb-1.5">
+            <!-- HABITS OVERVIEW SUB-BAR -->
+            <div id="habitsOverviewBlock" class="space-y-3">
+                <div>
+                    <div class="flex justify-between items-center text-xs font-medium mb-1">
                         <span class="text-slatewarm-600" id="progressSummaryText">0 / 0 Macro Habits Poori Hui</span>
                         <span class="font-bold text-brand-700" id="progressPercentText">0%</span>
                     </div>
-                    <div class="w-full h-2.5 bg-slatewarm-100 rounded-full overflow-hidden">
+                    <div class="w-full h-2 bg-slatewarm-100 rounded-full overflow-hidden">
                         <div id="overallProgressBar" class="h-full bg-gradient-to-r from-brand-500 to-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
                 </div>
 
-                <!-- ₹1 Micro-Habit Savings Reward Summary Bar + One-Click Bulk Save -->
-                <div class="pt-2.5 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2.5">
+                <!-- ₹1 Micro-Habit Savings Reward Summary Bar + Compact Toggle -->
+                <div class="pt-2 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center font-display font-extrabold text-sm shrink-0">
+                        <div class="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center font-display font-extrabold text-xs shrink-0">
                             ₹1
                         </div>
                         <div>
-                            <p class="text-xs font-bold text-slatewarm-800">Micro-Habit Savings Gullak</p>
-                            <p class="text-[11px] text-slatewarm-500">Har micro habit / rep / meal = ₹1</p>
+                            <p class="text-xs font-bold text-slatewarm-800">Savings Gullak</p>
+                            <p class="text-[10px] text-slatewarm-500">Har micro habit / rep / meal = ₹1</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <div class="px-2.5 py-1.5 rounded-xl bg-brand-50 border border-brand-200/80 text-right">
-                            <span class="block text-[10px] font-semibold text-brand-700 uppercase">Saved</span>
-                            <span class="font-display font-extrabold text-xs sm:text-sm text-brand-800" id="totalSavedRupees">₹0</span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <div class="px-2 py-1 rounded-lg bg-brand-50 border border-brand-200/80 text-right">
+                            <span class="text-[10px] font-semibold text-brand-700 uppercase">Saved: </span>
+                            <span class="font-display font-extrabold text-xs text-brand-800" id="totalSavedRupees">₹0</span>
                         </div>
-                        <div class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-right">
-                            <span class="block text-[10px] font-semibold text-amber-700 uppercase">Save Karna Baaki</span>
-                            <span class="font-display font-extrabold text-xs sm:text-sm text-amber-800" id="pendingSaveRupees">₹0</span>
+                        <div class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-right">
+                            <span class="text-[10px] font-semibold text-amber-700 uppercase">Baaki: </span>
+                            <span class="font-display font-extrabold text-xs text-amber-800" id="pendingSaveRupees">₹0</span>
                         </div>
                         <button type="button" id="bulkSaveRupeesBtn" onclick="bulkSaveAllPendingRupees()"
-                            class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
-                            title="Ek click mein saare pending ₹1 ko Saved mark karein">
+                            class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition">
                             <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
-                            <span id="bulkSaveBtnText">Bulk Save All</span>
+                            <span id="bulkSaveBtnText">Bulk Save</span>
+                        </button>
+                        <button type="button" id="compactModeToggleBtn" onclick="toggleHabitDensityMode()"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-700 text-[11px] font-bold border border-slatewarm-200 transition"
+                            title="Compact vs Normal View">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                            <span id="compactModeLabel">Compact</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- SPIRITUAL OVERVIEW & EVALUATION SUB-BAR (Visible in Spiritual Diary Tab) -->
+            <!-- SPIRITUAL OVERVIEW & EVALUATION SUB-BAR -->
             <div id="spiritualOverviewBlock" class="hidden space-y-3 pt-1">
                 <div class="flex justify-between items-center text-xs font-medium">
                     <span class="text-slatewarm-600" id="spiritualProgressText">0 / 27 Questions Answered</span>
@@ -299,7 +297,6 @@
                     <div id="spiritualProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
 
-                <!-- Spiritual Self-Evaluation Stats Row -->
                 <div class="pt-2 border-t border-slatewarm-100 grid grid-cols-3 gap-2 text-center">
                     <div class="p-2 rounded-xl bg-indigo-50/70 border border-indigo-100">
                         <span class="block text-[10px] font-bold uppercase text-indigo-600">Selected Day Avg</span>
@@ -316,7 +313,7 @@
                 </div>
             </div>
 
-            <!-- WORKOUT & DIET OVERVIEW SUB-BAR (Visible in Workout & Diet Tab) -->
+            <!-- WORKOUT & DIET OVERVIEW SUB-BAR -->
             <div id="workoutOverviewBlock" class="hidden space-y-3 pt-1">
                 <div class="flex justify-between items-center text-xs font-medium">
                     <span class="text-slatewarm-600" id="workoutProgressText">0 / 0 Exercises & Meals Done</span>
@@ -326,7 +323,6 @@
                     <div id="workoutProgressBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
 
-                <!-- Unified ₹1 Gullak Mirror + Bulk Save inside Workout Tab -->
                 <div class="pt-2.5 border-t border-slatewarm-100 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="px-2 py-1 rounded-lg bg-orange-50 border border-orange-200 text-orange-800 text-[11px] font-bold" id="workoutActivePlanBadge">
@@ -352,12 +348,9 @@
         <!-- ========================================== -->
         <!-- VIEW 1: HABITS CHAIN LIST                  -->
         <!-- ========================================== -->
-        <div id="habitsViewWrapper" class="space-y-5">
-            <section id="habitsContainer" class="space-y-5">
-                <!-- Habit cards populated dynamically by JS -->
-            </section>
+        <div id="habitsViewWrapper" class="space-y-3">
+            <section id="habitsContainer" class="space-y-3"></section>
 
-            <!-- Empty State (shown if user deletes all habits) -->
             <div id="emptyState" class="hidden bg-white rounded-2xl p-8 border border-dashed border-slatewarm-300 text-center space-y-3">
                 <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
                     <i data-lucide="sparkles" class="w-7 h-7"></i>
@@ -377,7 +370,6 @@
         <!-- VIEW 2: SPIRITUAL DIARY & SELF-EVALUATION  -->
         <!-- ========================================== -->
         <div id="spiritualViewWrapper" class="hidden space-y-5">
-            <!-- Header Action Bar for Spiritual Questions & Full History Log -->
             <div class="flex flex-wrap items-center justify-between gap-2.5 bg-indigo-50/80 border border-indigo-200/80 rounded-2xl px-4 py-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
@@ -400,17 +392,9 @@
                 </div>
             </div>
 
-            <!-- Category Filter Pills for 27 Spiritual Questions -->
-            <div id="spiritualCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                <!-- Populated dynamically by JS -->
-            </div>
+            <div id="spiritualCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <section id="spiritualQuestionsContainer" class="space-y-4"></section>
 
-            <!-- Spiritual Questions & Answers Cards -->
-            <section id="spiritualQuestionsContainer" class="space-y-4">
-                <!-- Populated dynamically by JS -->
-            </section>
-
-            <!-- Empty State if all spiritual questions are removed -->
             <div id="spiritualEmptyState" class="hidden bg-white rounded-2xl p-8 border border-dashed border-indigo-300 text-center space-y-3">
                 <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
                     <i data-lucide="book-open" class="w-7 h-7"></i>
@@ -431,20 +415,15 @@
                 </div>
             </div>
 
-            <!-- Rolling Spiritual Progress Evaluation Card -->
             <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
                         <h4 class="font-display font-bold text-sm text-slatewarm-900">Spiritual Satisfaction Progress</h4>
                         <p class="text-[11px] text-slatewarm-500">Har din ka average satisfaction (%) • Kisi bhi bar par click karke dekhein</p>
                     </div>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700" id="spiritualStreakBadge">
-                        🔥 0 Din Streak
-                    </span>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700" id="spiritualStreakBadge">🔥 0 Din Streak</span>
                 </div>
-                <div id="spiritual7DayBars" class="grid grid-cols-7 gap-2 pt-2 items-end h-28">
-                    <!-- Populated dynamically by JS -->
-                </div>
+                <div id="spiritual7DayBars" class="grid grid-cols-7 gap-2 pt-2 items-end h-28"></div>
             </section>
         </div>
 
@@ -452,8 +431,6 @@
         <!-- VIEW 3: MULTI-PLAN WORKOUT & DIET TRACKER  -->
         <!-- ========================================== -->
         <div id="workoutViewWrapper" class="hidden space-y-5">
-
-            <!-- Training Plan Switcher + Add/Edit/Delete Plan -->
             <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-3.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -472,14 +449,9 @@
                         </button>
                     </div>
                 </div>
-
-                <!-- Dynamic Plan Pills -->
-                <div id="trainingPlansBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                    <!-- Populated by JS -->
-                </div>
+                <div id="trainingPlansBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
             </section>
 
-            <!-- Active Plan Phase Selector & Exercise/Diet Action Buttons -->
             <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-3.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -496,22 +468,18 @@
                     </div>
                 </div>
 
-                <!-- 3 Phase Switcher Pills -->
                 <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="selectWorkoutPhase('phase1')" id="phaseBtn_phase1"
-                        class="p-2.5 rounded-xl border text-left transition">
+                    <button type="button" onclick="selectWorkoutPhase('phase1')" id="phaseBtn_phase1" class="p-2.5 rounded-xl border text-left transition">
                         <span class="block text-[10px] font-extrabold uppercase">🟢 Phase 1</span>
                         <span class="block text-xs font-bold truncate" id="phaseLabel_phase1">Foundation</span>
                         <span class="block text-[10px] opacity-80" id="phaseDates_phase1">Weeks 1–4</span>
                     </button>
-                    <button type="button" onclick="selectWorkoutPhase('phase2')" id="phaseBtn_phase2"
-                        class="p-2.5 rounded-xl border text-left transition">
+                    <button type="button" onclick="selectWorkoutPhase('phase2')" id="phaseBtn_phase2" class="p-2.5 rounded-xl border text-left transition">
                         <span class="block text-[10px] font-extrabold uppercase">🟡 Phase 2</span>
                         <span class="block text-xs font-bold truncate" id="phaseLabel_phase2">Phase 2</span>
                         <span class="block text-[10px] opacity-80" id="phaseDates_phase2">Weeks 5–8</span>
                     </button>
-                    <button type="button" onclick="selectWorkoutPhase('phase3')" id="phaseBtn_phase3"
-                        class="p-2.5 rounded-xl border text-left transition">
+                    <button type="button" onclick="selectWorkoutPhase('phase3')" id="phaseBtn_phase3" class="p-2.5 rounded-xl border text-left transition">
                         <span class="block text-[10px] font-extrabold uppercase">🔴 Phase 3</span>
                         <span class="block text-xs font-bold truncate" id="phaseLabel_phase3">Phase 3</span>
                         <span class="block text-[10px] opacity-80" id="phaseDates_phase3">Weeks 9–12</span>
@@ -520,18 +488,14 @@
                 <p id="activePhaseGoalText" class="text-xs text-slatewarm-600 bg-slatewarm-50 px-3 py-2 rounded-xl border border-slatewarm-200/80"></p>
             </section>
 
-            <!-- Exercises List for Selected Phase -->
             <section class="space-y-3">
                 <div class="flex items-center justify-between px-1">
                     <h4 class="font-display font-bold text-sm text-slatewarm-800">💪 Exercises & Progress Tracker</h4>
                     <span class="text-xs font-bold text-orange-700" id="workoutExCountBadge">0/0 Done</span>
                 </div>
-                <div id="workoutExercisesContainer" class="space-y-3">
-                    <!-- Populated by JS -->
-                </div>
+                <div id="workoutExercisesContainer" class="space-y-3"></div>
             </section>
 
-            <!-- Weekly Progress Tracker Table (W1–W12) -->
             <section id="weeklyTrackerSection" class="bg-white rounded-2xl p-4 sm:p-5 border border-slatewarm-200 shadow-sm space-y-3">
                 <div>
                     <h4 class="font-display font-bold text-sm text-slatewarm-900">📋 Weekly Progress Tracker (W1–W12)</h4>
@@ -539,25 +503,17 @@
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
-                        <thead id="weeklyTrackerTableHead">
-                            <!-- Populated by JS -->
-                        </thead>
-                        <tbody id="weeklyTrackerTableBody" class="divide-y divide-slatewarm-100">
-                            <!-- Populated by JS -->
-                        </tbody>
+                        <thead id="weeklyTrackerTableHead"></thead>
+                        <tbody id="weeklyTrackerTableBody" class="divide-y divide-slatewarm-100"></tbody>
                     </table>
                 </div>
             </section>
 
-            <!-- Golden Rules Card for Active Plan -->
             <section id="planGoldenRulesSection" class="bg-amber-50/80 rounded-2xl p-4 border border-amber-200/80 space-y-2">
                 <h4 class="font-display font-bold text-sm text-amber-950" id="planGoldenRulesTitle">🏆 Golden Rules</h4>
-                <ul id="planGoldenRulesList" class="text-xs text-amber-900 space-y-1.5 list-disc pl-4">
-                    <!-- Populated by JS -->
-                </ul>
+                <ul id="planGoldenRulesList" class="text-xs text-amber-900 space-y-1.5 list-disc pl-4"></ul>
             </section>
 
-            <!-- Skinny-to-Strong Indian Diet Plan (Daily) -->
             <section class="space-y-3">
                 <div class="flex items-center justify-between px-1">
                     <div>
@@ -566,9 +522,7 @@
                     </div>
                     <span class="text-xs font-bold text-emerald-700" id="dietCountBadge">0/0 Meals</span>
                 </div>
-                <div id="dietItemsContainer" class="space-y-3">
-                    <!-- Populated by JS -->
-                </div>
+                <div id="dietItemsContainer" class="space-y-3"></div>
             </section>
         </div>
 
@@ -587,20 +541,20 @@
             <div class="px-5 py-4 border-b border-slatewarm-100 flex items-center justify-between">
                 <div>
                     <h3 class="font-display font-bold text-lg text-slatewarm-900" id="habitModalTitle">Nayi Aadat Jodein</h3>
-                    <p class="text-xs text-slatewarm-500">Macro aadat aur uski chhoti kadiyan (steps) set karein</p>
+                    <p class="text-xs text-slatewarm-500" id="habitModalSubtitle">Macro aadat, tenure aur chhoti kadiyan set karein</p>
                 </div>
                 <button onclick="closeHabitModal()" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <form id="habitForm" onsubmit="saveHabitForm(event)" class="p-5 overflow-y-auto space-y-5 flex-1">
+            <form id="habitForm" onsubmit="saveHabitForm(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
                 <input type="hidden" id="editHabitId">
 
                 <div class="space-y-3">
                     <label class="block text-xs font-bold uppercase tracking-wider text-slatewarm-600">1. Macro Aadat (Main Goal)</label>
                     <div class="flex gap-2.5">
-                        <select id="habitIconInput" class="w-16 h-12 text-center text-xl bg-slatewarm-50 border border-slatewarm-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <select id="habitIconInput" class="w-16 h-11 text-center text-xl bg-slatewarm-50 border border-slatewarm-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                             <option value="💪">💪</option>
                             <option value="🌅">🌅</option>
                             <option value="🌙">🌙</option>
@@ -611,37 +565,57 @@
                             <option value="🥗">🥗</option>
                             <option value="🎯">🎯</option>
                         </select>
-                        <input type="text" id="habitTitleInput" required placeholder="Jaise: Night Prep → Morning Workout" class="flex-1 h-12 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        <input type="text" id="habitTitleInput" required placeholder="Jaise: Night Prep → Morning Workout" class="flex-1 h-11 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
                     </div>
-                    <input type="text" id="habitTriggerInput" placeholder="Trigger / Kab karna hai? (Jaise: Raat ko prep, subah execution)" class="w-full h-10 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs text-slatewarm-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    <input type="text" id="habitTriggerInput" placeholder="Trigger / Kab karna hai? (Jaise: Raat ko prep, subah execution)" class="w-full h-9 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs text-slatewarm-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
 
-                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 cursor-pointer">
+                    <!-- Start Date, End Date & Tenure -->
+                    <div class="bg-brand-50/60 p-3 rounded-xl border border-brand-200/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-900">Aadat Tenure (Start – End)</span>
+                            <span id="habitTenureLiveBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-brand-600 text-white">80 Days</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slatewarm-600 mb-0.5">Start Date</label>
+                                <input type="date" id="habitStartDateInput" required onchange="updateHabitTenurePreview()" class="w-full h-9 px-2.5 bg-white border border-brand-200 rounded-lg text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slatewarm-600 mb-0.5">End Date</label>
+                                <input type="date" id="habitEndDateInput" required onchange="updateHabitTenurePreview()" class="w-full h-9 px-2.5 bg-white border border-brand-200 rounded-lg text-xs font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 cursor-pointer">
                         <input type="checkbox" id="habitOvernightInput" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
                         <div>
                             <span class="block text-xs font-bold text-indigo-950">🌙 Night → ☀️ Morning Split Chain</span>
-                            <span class="block text-[11px] text-indigo-700">On karein agar aap raat ko kuch micro steps tick karte hain aur bache hue steps agle din subah continue karte hain.</span>
+                            <span class="block text-[11px] text-indigo-700">Raat ko kuch steps tick karein aur bache hue steps agle din subah continue karein.</span>
                         </div>
                     </label>
                 </div>
 
-                <div class="space-y-3">
+                <div class="space-y-2.5">
                     <div class="flex items-center justify-between">
                         <label class="block text-xs font-bold uppercase tracking-wider text-slatewarm-600">2. Chhoti Kadiyan (Micro-Habit Chain)</label>
-                        <span class="text-[11px] text-brand-700 font-medium bg-brand-50 px-2 py-0.5 rounded-md">Har step = ₹1</span>
+                        <span class="text-[11px] text-brand-700 font-medium bg-brand-50 px-2 py-0.5 rounded-md">▲▼ Reorder • ₹1/step</span>
                     </div>
-                    <p class="text-xs text-slatewarm-500">Har step ke liye aap <strong>Anytime</strong>, <strong>🌙 Night</strong>, ya <strong>☀️ Morning</strong> slot bhi set kar sakte hain.</p>
+                    <p id="habitVersionNotice" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                        📌 Edit karne par changes sirf <strong>aaj (<span id="habitVersionEffectiveDate"></span>)</strong> aur aane wale dino par lagu honge—purani dates ka record intact rahega.
+                    </p>
 
-                    <div id="microStepsBuilder" class="space-y-2.5"></div>
+                    <div id="microStepsBuilder" class="space-y-2"></div>
 
-                    <button type="button" onclick="addStepInputField()" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-brand-400 bg-brand-50/50 hover:bg-brand-50 text-brand-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <button type="button" onclick="addStepInputField()" class="w-full py-2 px-3 rounded-xl border border-dashed border-brand-400 bg-brand-50/50 hover:bg-brand-50 text-brand-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         Ek Aur Chhoti Kadi Jodein
                     </button>
                 </div>
 
                 <div class="pt-2 flex items-center gap-2.5">
-                    <button type="button" onclick="closeHabitModal()" class="flex-1 py-3 rounded-xl bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-700 text-sm font-semibold transition">Cancel</button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 transition">Chain Save Karein</button>
+                    <button type="button" onclick="closeHabitModal()" class="flex-1 py-2.5 rounded-xl bg-slatewarm-100 hover:bg-slatewarm-200 text-slatewarm-700 text-sm font-semibold transition">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 transition">Chain Save Karein</button>
                 </div>
             </form>
         </div>
@@ -810,7 +784,6 @@
                     <input type="text" id="planNameInput" required placeholder="Plan Name (e.g. Wing Chun / Running)" class="flex-1 h-11 px-3.5 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
 
-                <!-- Start Date, End Date & Live Duration -->
                 <div class="bg-orange-50/70 p-3.5 rounded-2xl border border-orange-200/80 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <label class="text-[11px] font-bold uppercase tracking-wider text-orange-900">Regime Dates & Duration</label>
@@ -1131,6 +1104,7 @@
         let selectedSpiritualCategory = 'ALL';
         let activeTrainingPlanId = 'plan_vegeta';
         let activeWorkoutPhase = 'phase1';
+        let isCompactHabitView = true; // Compact view by default so more habits fit in one screen
 
         const DEFAULT_SPIRITUAL_QUESTIONS = [
             { id: 'sd_1', question: 'When did you get up from bed ?', category: 'Routine & Sleep' },
@@ -1299,6 +1273,8 @@
                     title: 'Night Prep → Morning Workout',
                     icon: '💪',
                     trigger: 'Raat ko tayari, subah execution',
+                    startDate: '2026-12-03',
+                    endDate: '2027-02-20',
                     overnight: true,
                     steps: [
                         { id: 's1_1', text: 'Raat ko workout clothes aur shoes bahar nikal kar rakhna', slot: 'night' },
@@ -1311,6 +1287,8 @@
                     title: 'Roz Padhne ki Aadat (Reading)',
                     icon: '📚',
                     trigger: 'Raat ko sone se 15 min pehle',
+                    startDate: '2026-12-03',
+                    endDate: '2027-02-20',
                     overnight: false,
                     steps: [
                         { id: 's2_1', text: 'Phone ko silent karke door rakhna', slot: 'any' },
@@ -1341,21 +1319,71 @@
         let isSyncingNow = false;
         let syncState = 'idle';
 
+        // ==========================================
+        // HABIT VERSIONING HELPER (SO PAST DATES STAY UNCHANGED)
+        // ==========================================
+        function getHabitForDate(habit, dateStr) {
+            if (!habit.versions || habit.versions.length === 0) {
+                return habit;
+            }
+            const sorted = [...habit.versions].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
+            let matched = sorted[0];
+            for (let i = 0; i < sorted.length; i++) {
+                if (sorted[i].effectiveFrom <= dateStr) {
+                    matched = sorted[i];
+                } else {
+                    break;
+                }
+            }
+            return {
+                ...habit,
+                title: matched.title,
+                icon: matched.icon,
+                trigger: matched.trigger,
+                overnight: Boolean(matched.overnight),
+                steps: matched.steps || [],
+                versionEffectiveFrom: matched.effectiveFrom,
+                hasMultipleVersions: sorted.length > 1
+            };
+        }
+
         function ensureAppDataSchema(obj) {
             if (!obj.habits) obj.habits = [];
+            const validStepMap = {};
+
             obj.habits.forEach(h => {
                 if (typeof h.overnight !== 'boolean') h.overnight = false;
+                if (!h.startDate) h.startDate = '2026-12-03';
+                if (!h.endDate) h.endDate = '2027-02-20';
                 if (Array.isArray(h.steps)) {
                     h.steps.forEach(s => { if (!s.slot) s.slot = 'any'; });
+                } else {
+                    h.steps = [];
                 }
+
+                // Ensure versions array exists for historical snapshot integrity
+                if (!Array.isArray(h.versions) || h.versions.length === 0) {
+                    h.versions = [{
+                        effectiveFrom: '2000-01-01',
+                        title: h.title,
+                        icon: h.icon || '🎯',
+                        trigger: h.trigger || '',
+                        overnight: Boolean(h.overnight),
+                        steps: JSON.parse(JSON.stringify(h.steps))
+                    }];
+                }
+
+                // Collect ALL step IDs across ALL versions so historical logs are never deleted
+                const stepSet = new Set();
+                h.steps.forEach(s => stepSet.add(s.id));
+                h.versions.forEach(v => {
+                    (v.steps || []).forEach(s => stepSet.add(s.id));
+                });
+                validStepMap[h.id] = stepSet;
             });
+
             if (!obj.logs) obj.logs = {};
             if (!obj.savedRupees) obj.savedRupees = {};
-
-            const validStepMap = {};
-            obj.habits.forEach(h => {
-                validStepMap[h.id] = new Set((h.steps || []).map(s => s.id));
-            });
 
             Object.keys(obj.logs).forEach(dStr => {
                 const dayLog = obj.logs[dStr] || {};
@@ -1389,9 +1417,7 @@
             if (!Array.isArray(obj.spiritualQuestions) || hasOnlyOldSamples) {
                 obj.spiritualQuestions = JSON.parse(JSON.stringify(DEFAULT_SPIRITUAL_QUESTIONS));
             }
-            if (!obj.spiritualEntries || typeof obj.spiritualEntries !== 'object') {
-                obj.spiritualEntries = {};
-            }
+            if (!obj.spiritualEntries || typeof obj.spiritualEntries !== 'object') obj.spiritualEntries = {};
 
             Object.keys(obj.spiritualEntries).forEach(dStr => {
                 const dayObj = obj.spiritualEntries[dStr] || {};
@@ -1414,10 +1440,8 @@
                 if (Array.isArray(obj.weeklyTracker)) {
                     vegeta.weeklyTracker = obj.weeklyTracker.map(r => ({
                         id: r.id, week: r.week, dates: r.dates,
-                        c3: r.c3 || r.pushupType || '',
-                        c4: r.c4 || r.redGreen || '',
-                        c5: r.c5 || r.blueYellow || '',
-                        c6: r.c6 || r.plank || '',
+                        c3: r.c3 || r.pushupType || '', c4: r.c4 || r.redGreen || '',
+                        c5: r.c5 || r.blueYellow || '', c6: r.c6 || r.plank || '',
                         done: Boolean(r.done)
                     }));
                 }
@@ -1552,7 +1576,7 @@
                     if (stored && Array.isArray(stored.habits) && stored.logs) {
                         appData = ensureAppDataSchema(stored);
                     } else {
-                        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                        appData = ensureAppDataSchema(JSON.parse(JSON.stringify(DEFAULT_DATA)));
                     }
                     activeMasterPassword = pwd;
                     await saveAppData(true);
@@ -1696,9 +1720,10 @@
         }
 
         function isHabitCompleteOnDate(habit, dateStr) {
-            if (!habit.steps || habit.steps.length === 0) return false;
+            const hVer = getHabitForDate(habit, dateStr);
+            if (!hVer.steps || hVer.steps.length === 0) return false;
             const completedSteps = (appData.logs[dateStr] && appData.logs[dateStr][habit.id]) || [];
-            return habit.steps.every(step => completedSteps.includes(step.id));
+            return hVer.steps.every(step => completedSteps.includes(step.id));
         }
 
         function calculateHabitStreak(habit) {
@@ -1730,7 +1755,11 @@
             let totalSaved = 0;
 
             const validStepsByHabit = {};
-            (appData.habits || []).forEach(h => { validStepsByHabit[h.id] = new Set((h.steps || []).map(s => s.id)); });
+            (appData.habits || []).forEach(h => {
+                const set = new Set((h.steps || []).map(s => s.id));
+                (h.versions || []).forEach(v => (v.steps || []).forEach(s => set.add(s.id)));
+                validStepsByHabit[h.id] = set;
+            });
 
             Object.keys(appData.logs || {}).forEach(dateStr => {
                 const dayLogs = appData.logs[dateStr] || {};
@@ -1775,7 +1804,7 @@
             const bulkBtnText = document.getElementById('bulkSaveBtnText');
             if (stats.pendingSave > 0) {
                 bulkBtn.classList.remove('hidden'); bulkBtn.classList.add('inline-flex');
-                bulkBtnText.textContent = `Bulk Save All (₹${stats.pendingSave})`;
+                bulkBtnText.textContent = `Bulk Save (₹${stats.pendingSave})`;
             } else {
                 bulkBtn.classList.add('hidden'); bulkBtn.classList.remove('inline-flex');
             }
@@ -1802,7 +1831,11 @@
             if (!appData.dietSavedRupees) appData.dietSavedRupees = {};
 
             const validStepsByHabit = {};
-            (appData.habits || []).forEach(h => { validStepsByHabit[h.id] = new Set((h.steps || []).map(s => s.id)); });
+            (appData.habits || []).forEach(h => {
+                const set = new Set((h.steps || []).map(s => s.id));
+                (h.versions || []).forEach(v => (v.steps || []).forEach(s => set.add(s.id)));
+                validStepsByHabit[h.id] = set;
+            });
 
             let newlySavedCount = 0;
 
@@ -1866,13 +1899,13 @@
 
             if (activeTab === 'spiritual') {
                 labelEl.textContent = selectedDate === TODAY_STR ? 'Aaj ki Spiritual Diary' : (selectedDate === yesterdayStr ? 'Kal ki Spiritual Diary' : 'Purani Diary History');
-                labelEl.className = `text-xs font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-indigo-600' : 'text-slatewarm-500'}`;
+                labelEl.className = `text-[11px] font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-indigo-600' : 'text-slatewarm-500'}`;
             } else if (activeTab === 'workout') {
                 labelEl.textContent = selectedDate === TODAY_STR ? 'Aaj ka Workout & Diet' : 'Workout & Diet History';
-                labelEl.className = `text-xs font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-orange-600' : 'text-slatewarm-500'}`;
+                labelEl.className = `text-[11px] font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-orange-600' : 'text-slatewarm-500'}`;
             } else {
                 labelEl.textContent = selectedDate === TODAY_STR ? 'Aaj ki Chain' : (selectedDate === yesterdayStr ? 'Kal ki Chain (Yesterday)' : 'Purani Chain History');
-                labelEl.className = `text-xs font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-brand-600' : 'text-slatewarm-500'}`;
+                labelEl.className = `text-[11px] font-bold uppercase tracking-wider ${selectedDate === TODAY_STR ? 'text-brand-600' : 'text-slatewarm-500'}`;
             }
 
             document.getElementById('nextDayBtn').disabled = (selectedDate >= TODAY_STR);
@@ -1919,18 +1952,18 @@
 
                 const btn = document.createElement('button');
                 btn.onclick = () => { selectedDate = dStr; renderAll(); };
-                btn.className = `flex flex-col items-center py-2 px-1 rounded-xl border transition ${
+                btn.className = `flex flex-col items-center py-1.5 px-1 rounded-xl border transition ${
                     isSelected ? activeBgClass : 'bg-slatewarm-50 border-slatewarm-200/80 text-slatewarm-700 hover:bg-slatewarm-100'
                 }`;
 
-                let dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white/40' : 'bg-transparent'}"></span>`;
+                let dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white/40' : 'bg-transparent'}"></span>`;
                 if (allDone) {
-                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white' : (activeTab === 'spiritual' ? 'bg-indigo-500' : activeTab === 'workout' ? 'bg-orange-500' : 'bg-brand-500')}"></span>`;
+                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white' : (activeTab === 'spiritual' ? 'bg-indigo-500' : activeTab === 'workout' ? 'bg-orange-500' : 'bg-brand-500')}"></span>`;
                 } else if (someDone) {
-                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-1 ${isSelected ? 'bg-white/80' : 'bg-amber-400'}"></span>`;
+                    dotHTML = `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSelected ? 'bg-white/80' : 'bg-amber-400'}"></span>`;
                 }
 
-                btn.innerHTML = `<span class="text-[10px] font-medium ${isSelected ? 'text-white/80' : 'text-slatewarm-400'}">${dayName}</span><span class="text-sm font-bold mt-0.5">${dayNum}</span>${dotHTML}`;
+                btn.innerHTML = `<span class="text-[10px] font-medium ${isSelected ? 'text-white/80' : 'text-slatewarm-400'}">${dayName}</span><span class="text-xs sm:text-sm font-bold">${dayNum}</span>${dotHTML}`;
                 weekStrip.appendChild(btn);
             }
         }
@@ -1951,11 +1984,27 @@
         function selectToday() { selectedDate = TODAY_STR; renderAll(); }
 
         // ==========================================
-        // 4. RENDER HABIT CHAINS & OVERNIGHT NIGHT→MORNING SUPPORT
+        // 4. RENDER HABIT CHAINS (COMPACT + REORDER + TENURE + VERSIONING)
         // ==========================================
+        function toggleHabitDensityMode() {
+            isCompactHabitView = !isCompactHabitView;
+            document.getElementById('compactModeLabel').textContent = isCompactHabitView ? 'Compact' : 'Normal';
+            renderHabits();
+        }
+
+        async function moveMacroHabit(index, delta) {
+            const target = index + delta;
+            if (target < 0 || target >= appData.habits.length) return;
+            const temp = appData.habits[index];
+            appData.habits[index] = appData.habits[target];
+            appData.habits[target] = temp;
+            renderAll();
+            await saveAppData(true);
+        }
+
         function getSlotBadgeHTML(slot) {
-            if (slot === 'night') return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">🌙 Night</span>`;
-            if (slot === 'morning') return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/80">☀️ Morning</span>`;
+            if (slot === 'night') return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">🌙 Night</span>`;
+            if (slot === 'morning') return `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200/80">☀️ Morning</span>`;
             return '';
         }
 
@@ -1993,8 +2042,12 @@
 
             let completedHabitsCount = 0;
             const prevDateStr = getPrevDateStr(selectedDate);
+            const padCls = isCompactHabitView ? 'p-3' : 'p-4 sm:p-5';
+            const stepPadCls = isCompactHabitView ? 'py-1.5 px-2.5 mb-1.5' : 'p-3 mb-2.5';
 
-            appData.habits.forEach((habit) => {
+            appData.habits.forEach((rawHabit, habitIdx) => {
+                // Resolve exact habit version for selectedDate so past dates never change!
+                const habit = getHabitForDate(rawHabit, selectedDate);
                 const completedStepIds = (appData.logs[selectedDate] && appData.logs[selectedDate][habit.id]) || [];
                 const savedStepIds = (appData.savedRupees && appData.savedRupees[selectedDate] && appData.savedRupees[selectedDate][habit.id]) || [];
                 const totalSteps = habit.steps.length;
@@ -2005,41 +2058,60 @@
                 const prevCompletedIds = (appData.logs[prevDateStr] && appData.logs[prevDateStr][habit.id]) || [];
                 const hasUnfinishedOvernightCarry = habit.overnight && doneSteps === 0 && prevCompletedIds.length > 0 && prevCompletedIds.length < totalSteps;
 
-                const streak = calculateHabitStreak(habit);
-                const last7 = getRolling7DaysChainStatus(habit, selectedDate);
+                const streak = calculateHabitStreak(rawHabit);
+                const last7 = getRolling7DaysChainStatus(rawHabit, selectedDate);
+
+                // Tenure calculation
+                const tenureInfo = getPlanDurationInfo(rawHabit.startDate, rawHabit.endDate);
+                let tenureBadgeHTML = '';
+                if (tenureInfo.valid) {
+                    const s = new Date(rawHabit.startDate + 'T00:00:00');
+                    const sel = new Date(selectedDate + 'T00:00:00');
+                    const dayNum = Math.round((sel - s) / (1000 * 60 * 60 * 24)) + 1;
+                    const dayStr = (dayNum >= 1 && dayNum <= tenureInfo.days) ? `Day ${dayNum}/${tenureInfo.days}` : `${tenureInfo.days}d`;
+                    tenureBadgeHTML = `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slatewarm-100 text-slatewarm-600 text-[10px] font-bold" title="${rawHabit.startDate} to ${rawHabit.endDate}">${dayStr}</span>`;
+                }
+
+                const versionBadgeHTML = (habit.hasMultipleVersions && habit.versionEffectiveFrom && habit.versionEffectiveFrom !== '2000-01-01')
+                    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">Updated: ${formatShortDate(new Date(habit.versionEffectiveFrom + 'T00:00:00'))}</span>`
+                    : '';
 
                 const card = document.createElement('article');
                 card.className = `bg-white rounded-2xl border transition-all duration-300 overflow-hidden shadow-sm ${isChainComplete ? 'border-brand-300 ring-1 ring-brand-500/20' : 'border-slatewarm-200'}`;
 
                 const headerHTML = `
-                    <div class="p-4 sm:p-5 ${isChainComplete ? 'bg-gradient-to-r from-brand-50/80 to-white' : 'bg-white'} border-b border-slatewarm-100 flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-3">
-                            <div class="w-11 h-11 rounded-2xl ${isChainComplete ? 'bg-brand-100' : 'bg-slatewarm-100'} flex items-center justify-center text-2xl shrink-0">${habit.icon || '🎯'}</div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="font-display font-bold text-base sm:text-lg text-slatewarm-900 leading-snug">${escapeHTML(habit.title)}</h3>
-                                    ${habit.overnight ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">🌙 Night → ☀️ Morning</span>` : ''}
-                                    ${isChainComplete ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-800"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Macro Habit Complete!</span>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slatewarm-100 text-slatewarm-600">${doneSteps}/${totalSteps} Micro</span>`}
+                    <div class="${padCls} ${isChainComplete ? 'bg-gradient-to-r from-brand-50/80 to-white' : 'bg-white'} border-b border-slatewarm-100 flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <div class="${isCompactHabitView ? 'w-9 h-9 text-lg rounded-xl' : 'w-11 h-11 text-2xl rounded-2xl'} ${isChainComplete ? 'bg-brand-100' : 'bg-slatewarm-100'} flex items-center justify-center shrink-0">${habit.icon || '🎯'}</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h3 class="font-display font-bold ${isCompactHabitView ? 'text-sm sm:text-base' : 'text-base sm:text-lg'} text-slatewarm-900 leading-snug">${escapeHTML(habit.title)}</h3>
+                                    ${tenureBadgeHTML}
+                                    ${habit.overnight ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">🌙→☀️</span>` : ''}
+                                    ${versionBadgeHTML}
+                                    ${isChainComplete ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-800"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Done</span>` : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slatewarm-100 text-slatewarm-600">${doneSteps}/${totalSteps}</span>`}
                                 </div>
-                                ${habit.trigger ? `<p class="text-xs text-slatewarm-500 mt-0.5 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3 text-slatewarm-400"></i>${escapeHTML(habit.trigger)}</p>` : ''}
+                                ${(!isCompactHabitView && habit.trigger) ? `<p class="text-xs text-slatewarm-500 mt-0.5 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3 text-slatewarm-400"></i>${escapeHTML(habit.trigger)}</p>` : ''}
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl ${streak > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200/80' : 'bg-slatewarm-100 text-slatewarm-500'}" title="Lagatar Chain Streak"><span class="text-sm">🔥</span><span class="text-xs font-extrabold">${streak}</span></div>
-                            <button onclick="openHabitModal('${habit.id}')" class="p-2 rounded-xl hover:bg-slatewarm-100 text-slatewarm-500 transition" title="Edit Chain"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                            <button onclick="askDeleteHabit('${habit.id}')" class="p-2 rounded-xl hover:bg-red-50 text-slatewarm-400 hover:text-red-600 transition" title="Delete Aadat"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <div class="flex items-center gap-0.5 px-2 py-0.5 rounded-lg ${streak > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200/80' : 'bg-slatewarm-100 text-slatewarm-500'}" title="Streak"><span class="text-xs">🔥</span><span class="text-[11px] font-extrabold">${streak}</span></div>
+                            <button onclick="moveMacroHabit(${habitIdx}, -1)" ${habitIdx === 0 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-slatewarm-100 text-slatewarm-400 hover:text-slatewarm-700 disabled:opacity-25 transition" title="Move Up"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="moveMacroHabit(${habitIdx}, 1)" ${habitIdx === appData.habits.length - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-slatewarm-100 text-slatewarm-400 hover:text-slatewarm-700 disabled:opacity-25 transition" title="Move Down"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="openHabitModal('${habit.id}')" class="p-1.5 rounded-lg hover:bg-slatewarm-100 text-slatewarm-500 transition" title="Edit Chain"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="askDeleteHabit('${habit.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-slatewarm-400 hover:text-red-600 transition" title="Delete Aadat"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                 `;
 
                 const overnightBannerHTML = hasUnfinishedOvernightCarry ? `
-                    <div class="px-4 sm:px-5 py-2.5 bg-indigo-50/90 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-medium text-indigo-900">🌙 Kal raat ke <strong>${prevCompletedIds.length}/${totalSteps}</strong> steps ticked the—aaj subah continue karein?</span>
-                        <button type="button" onclick="carryOverYesterdayNightSteps('${habit.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">Continue Chain ☀️</button>
+                    <div class="px-3.5 py-2 bg-indigo-50/90 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium text-indigo-900">🌙 Kal raat ke <strong>${prevCompletedIds.length}/${totalSteps}</strong> steps ticked the—continue karein?</span>
+                        <button type="button" onclick="carryOverYesterdayNightSteps('${habit.id}')" class="px-2 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">Continue ☀️</button>
                     </div>
                 ` : '';
 
-                let stepsHTML = `<div class="p-4 sm:p-5 space-y-0">`;
+                let stepsHTML = `<div class="${padCls} space-y-0">`;
                 habit.steps.forEach((step, idx) => {
                     const isChecked = completedStepIds.includes(step.id);
                     const isRupeeSaved = savedStepIds.includes(step.id);
@@ -2047,27 +2119,26 @@
                     const isNextUp = !isChecked && (idx === 0 || completedStepIds.includes(habit.steps[idx - 1].id));
 
                     stepsHTML += `
-                        <div class="relative flex items-stretch gap-3.5">
+                        <div class="relative flex items-stretch gap-2.5">
                             <div class="flex flex-col items-center">
                                 <button onclick="toggleMicroStep('${habit.id}', '${step.id}')"
-                                    class="w-7 h-7 rounded-full flex items-center justify-center border-2 transition-all z-10 mt-1.5 ${isChecked ? 'bg-brand-600 border-brand-600 text-white shadow-xs shadow-brand-600/30' : isNextUp ? 'bg-white border-brand-500 text-brand-600 ring-4 ring-brand-50' : 'bg-white border-slatewarm-300 text-slatewarm-400 hover:border-brand-400'}"
-                                    aria-label="Toggle step">${isChecked ? `<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>` : `<span class="text-[11px] font-bold">${idx + 1}</span>`}</button>
+                                    class="${isCompactHabitView ? 'w-6 h-6 mt-1' : 'w-7 h-7 mt-1.5'} rounded-full flex items-center justify-center border-2 transition-all z-10 ${isChecked ? 'bg-brand-600 border-brand-600 text-white' : isNextUp ? 'bg-white border-brand-500 text-brand-600 ring-2 ring-brand-50' : 'bg-white border-slatewarm-300 text-slatewarm-400'}"
+                                    aria-label="Toggle step">${isChecked ? `<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>` : `<span class="text-[10px] font-bold">${idx + 1}</span>`}</button>
                                 ${!isLast ? `<div class="w-0.5 flex-1 my-0.5 chain-line ${isChecked ? 'bg-brand-500' : 'bg-slatewarm-200'}"></div>` : ''}
                             </div>
                             <div onclick="toggleMicroStep('${habit.id}', '${step.id}')"
-                                class="step-card flex-1 mb-2.5 p-3 rounded-xl border cursor-pointer flex items-center justify-between gap-2 ${isChecked ? 'bg-brand-50/60 border-brand-200/80 text-slatewarm-500' : isNextUp ? 'bg-white border-brand-200 shadow-2xs text-slatewarm-900' : 'bg-slatewarm-50/70 border-slatewarm-200/70 text-slatewarm-700 hover:bg-white'}">
-                                <div class="flex items-center gap-2 flex-wrap">
+                                class="step-card flex-1 ${stepPadCls} rounded-xl border cursor-pointer flex items-center justify-between gap-2 ${isChecked ? 'bg-brand-50/60 border-brand-200/80 text-slatewarm-500' : isNextUp ? 'bg-white border-brand-200 shadow-2xs text-slatewarm-900' : 'bg-slatewarm-50/70 border-slatewarm-200/70 text-slatewarm-700 hover:bg-white'}">
+                                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                                     ${getSlotBadgeHTML(step.slot)}
-                                    <span class="text-sm font-medium ${isChecked ? 'line-through decoration-brand-500/60' : ''}">${escapeHTML(step.text)}</span>
+                                    <span class="${isCompactHabitView ? 'text-xs sm:text-sm' : 'text-sm'} font-medium ${isChecked ? 'line-through decoration-brand-500/60' : ''}">${escapeHTML(step.text)}</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${isNextUp ? `<span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-100 text-brand-800">Agla Kadam</span>` : ''}
+                                <div class="flex items-center gap-1 shrink-0">
                                     ${isChecked ? `
                                         <button type="button" onclick="event.stopPropagation(); toggleRupeeSaved('${habit.id}', '${step.id}')"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${isRupeeSaved ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'}">
-                                            ${isRupeeSaved ? `<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i><span>₹1 Saved</span>` : `<span class="w-3 h-3 rounded-xs border border-amber-500 inline-block bg-white"></span><span>₹1 Save Kiya?</span>`}
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border transition ${isRupeeSaved ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'}">
+                                            ${isRupeeSaved ? `<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i><span>₹1</span>` : `<span>₹1 Save?</span>`}
                                         </button>
-                                    ` : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slatewarm-100 text-slatewarm-400">₹1</span>`}
+                                    ` : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slatewarm-100 text-slatewarm-400">₹1</span>`}
                                 </div>
                             </div>
                         </div>
@@ -2075,8 +2146,8 @@
                 });
                 stepsHTML += `</div>`;
 
-                const chainHistoryHTML = `
-                    <div class="px-4 sm:px-5 py-2.5 bg-slatewarm-50 border-t border-slatewarm-100 flex items-center justify-between text-xs">
+                const chainHistoryHTML = isCompactHabitView ? '' : `
+                    <div class="px-4 sm:px-5 py-2 bg-slatewarm-50 border-t border-slatewarm-100 flex items-center justify-between text-xs">
                         <span class="text-slatewarm-500 font-medium">7-din chain window:</span>
                         <div class="flex items-center gap-1">
                             ${last7.map((day, i) => `
@@ -2150,7 +2221,7 @@
         }
 
         // ==========================================
-        // 4B. SPIRITUAL DIARY: 0-100% SATISFACTION & ALL-DATES HISTORY
+        // 4B. SPIRITUAL DIARY
         // ==========================================
         function getSpiritualDayStats(dateStr) {
             const questions = appData.spiritualQuestions || [];
@@ -2507,7 +2578,6 @@
             const s = new Date(startStr + 'T00:00:00');
             const totalDays = info.days;
 
-            // 1. Auto-divide into 3 equal phases
             const p1Days = Math.max(1, Math.round(totalDays / 3));
             const p2Days = Math.max(1, Math.round(totalDays / 3));
 
@@ -2526,17 +2596,13 @@
                 if (plan.phases.phase3) plan.phases.phase3.dates = `${formatShortDate(p3Start)} – ${formatShortDate(p3End)}`;
             }
 
-            // 2. Auto-adjust Weekly Tracker rows across [startStr, endStr]
             const numRows = (plan.weeklyTracker && plan.weeklyTracker.length > 0) ? plan.weeklyTracker.length : 6;
             if (!Array.isArray(plan.weeklyTracker) || plan.weeklyTracker.length === 0) {
                 plan.weeklyTracker = [];
                 for (let i = 0; i < numRows; i++) {
                     plan.weeklyTracker.push({
-                        id: `w_${Date.now()}_${i}`,
-                        week: `W${i * 2 + 1}–W${i * 2 + 2}`,
-                        dates: '',
-                        c3: '-', c4: '-', c5: '-', c6: '-',
-                        done: false
+                        id: `w_${Date.now()}_${i}`, week: `W${i * 2 + 1}–W${i * 2 + 2}`,
+                        dates: '', c3: '-', c4: '-', c5: '-', c6: '-', done: false
                     });
                 }
             }
@@ -2546,11 +2612,8 @@
                 const rStart = new Date(s);
                 rStart.setDate(rStart.getDate() + Math.round(idx * chunkDays));
                 const rEnd = new Date(s);
-                if (idx === numRows - 1) {
-                    rEnd.setTime(p3End.getTime());
-                } else {
-                    rEnd.setDate(rEnd.getDate() + Math.round((idx + 1) * chunkDays) - 1);
-                }
+                if (idx === numRows - 1) rEnd.setTime(p3End.getTime());
+                else rEnd.setDate(rEnd.getDate() + Math.round((idx + 1) * chunkDays) - 1);
                 row.dates = `${formatShortDate(rStart)} – ${formatShortDate(rEnd)}`;
             });
         }
@@ -2573,17 +2636,11 @@
             const plans = appData.trainingPlans || [];
             if (plans.length === 0) return null;
             let found = plans.find(p => p.id === activeTrainingPlanId);
-            if (!found) {
-                found = plans[0];
-                activeTrainingPlanId = found.id;
-            }
+            if (!found) { found = plans[0]; activeTrainingPlanId = found.id; }
             return found;
         }
 
-        function selectTrainingPlan(planId) {
-            activeTrainingPlanId = planId;
-            renderWorkoutAndDiet();
-        }
+        function selectTrainingPlan(planId) { activeTrainingPlanId = planId; renderWorkoutAndDiet(); }
 
         function getWorkoutDayStats(dateStr) {
             const plan = getActiveTrainingPlan();
@@ -2594,14 +2651,10 @@
 
             const exDone = exercises.filter(ex => dayWLogs[ex.id] && dayWLogs[ex.id].done).length;
             const dietDone = dietItems.filter(m => dayDLogs.includes(m.id)).length;
-
             return { exTotal: exercises.length, exDone, dietTotal: dietItems.length, dietDone, total: exercises.length + dietItems.length, done: exDone + dietDone };
         }
 
-        function selectWorkoutPhase(phaseKey) {
-            activeWorkoutPhase = phaseKey;
-            renderWorkoutAndDiet();
-        }
+        function selectWorkoutPhase(phaseKey) { activeWorkoutPhase = phaseKey; renderWorkoutAndDiet(); }
 
         function renderWorkoutAndDiet() {
             const plans = appData.trainingPlans || [];
@@ -2610,15 +2663,7 @@
 
             plansBar.innerHTML = plans.map(p => {
                 const isSel = activePlan && p.id === activePlan.id;
-                return `
-                    <button type="button" onclick="selectTrainingPlan('${p.id}')"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition ${
-                            isSel ? 'bg-orange-600 border-orange-600 text-white shadow-xs' : 'bg-slatewarm-50 border-slatewarm-200 text-slatewarm-700 hover:bg-orange-50'
-                        }">
-                        <span>${p.icon || '🏋️'}</span>
-                        <span>${escapeHTML(p.name)}</span>
-                    </button>
-                `;
+                return `<button type="button" onclick="selectTrainingPlan('${p.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition ${isSel ? 'bg-orange-600 border-orange-600 text-white shadow-xs' : 'bg-slatewarm-50 border-slatewarm-200 text-slatewarm-700 hover:bg-orange-50'}"><span>${p.icon || '🏋️'}</span><span>${escapeHTML(p.name)}</span></button>`;
             }).join('');
 
             if (activePlan) {
@@ -2631,7 +2676,6 @@
                 document.getElementById('activePlanScheduleDisplay').textContent = `${activePlan.scheduleNote ? activePlan.scheduleNote + ' • ' : ''}${dateRangeText}`;
                 document.getElementById('workoutActivePlanBadge').textContent = `${activePlan.icon || '🔥'} ${activePlan.name} (${durInfo.days}d)`;
 
-                // Live Day X / Y Counter
                 const dayBadge = document.getElementById('workoutDayCounterBadge');
                 if (durInfo.valid && activePlan.startDate) {
                     const s = new Date(activePlan.startDate + 'T00:00:00');
@@ -2730,12 +2774,7 @@
             } else {
                 weeklySec.classList.remove('hidden');
                 const headers = (activePlan && activePlan.weeklyHeaders) || ['Week', 'Dates', 'Target 1', 'Target 2', 'Target 3', 'Focus'];
-                document.getElementById('weeklyTrackerTableHead').innerHTML = `
-                    <tr class="border-b border-slatewarm-200 text-slatewarm-500 text-[11px]">
-                        ${headers.map(h => `<th class="py-2 pr-2">${escapeHTML(h)}</th>`).join('')}
-                        <th class="py-2 text-center">Done</th>
-                    </tr>
-                `;
+                document.getElementById('weeklyTrackerTableHead').innerHTML = `<tr class="border-b border-slatewarm-200 text-slatewarm-500 text-[11px]">${headers.map(h => `<th class="py-2 pr-2">${escapeHTML(h)}</th>`).join('')}<th class="py-2 text-center">Done</th></tr>`;
                 document.getElementById('weeklyTrackerTableBody').innerHTML = weeklyRows.map(w => `
                     <tr class="${w.done ? 'bg-emerald-50/50' : ''}">
                         <td class="py-2 pr-2 font-bold text-slatewarm-900 whitespace-nowrap">${escapeHTML(w.week)}</td>
@@ -2744,9 +2783,7 @@
                         <td class="py-2 pr-2 text-slatewarm-700">${escapeHTML(w.c4 || '')}</td>
                         <td class="py-2 pr-2 text-slatewarm-700">${escapeHTML(w.c5 || '')}</td>
                         <td class="py-2 pr-2 text-slatewarm-700">${escapeHTML(w.c6 || '')}</td>
-                        <td class="py-2 text-center">
-                            <input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleWeeklyTrackerRow('${w.id}')" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
-                        </td>
+                        <td class="py-2 text-center"><input type="checkbox" ${w.done ? 'checked' : ''} onchange="toggleWeeklyTrackerRow('${w.id}')" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"></td>
                     </tr>
                 `).join('');
             }
@@ -3008,12 +3045,7 @@
             } else {
                 const newId = 'plan_' + Date.now();
                 const newPlan = {
-                    id: newId,
-                    name,
-                    icon,
-                    startDate,
-                    endDate,
-                    scheduleNote,
+                    id: newId, name, icon, startDate, endDate, scheduleNote,
                     phases: {
                         phase1: { label: p1Lbl, dates: '', goal: `Phase 1: ${p1Lbl}`, exercises: [] },
                         phase2: { label: p2Lbl, dates: '', goal: `Phase 2: ${p2Lbl}`, exercises: [] },
@@ -3102,8 +3134,22 @@
         }
 
         // ==========================================
-        // 5. CREATE & EDIT HABIT MODAL LOGIC
+        // 5. CREATE & EDIT HABIT MODAL LOGIC (WITH TENURE & REORDER & VERSIONING)
         // ==========================================
+        function updateHabitTenurePreview() {
+            const s = document.getElementById('habitStartDateInput').value;
+            const e = document.getElementById('habitEndDateInput').value;
+            const badge = document.getElementById('habitTenureLiveBadge');
+            const info = getPlanDurationInfo(s, e);
+            if (info.valid) {
+                badge.textContent = `${info.days} Days • ${info.weeks} Weeks`;
+                badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-brand-600 text-white';
+            } else {
+                badge.textContent = 'Invalid Dates';
+                badge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-red-600 text-white';
+            }
+        }
+
         function openHabitModal(habitId = null) {
             const modal = document.getElementById('habitModal');
             const titleEl = document.getElementById('habitModalTitle');
@@ -3111,32 +3157,47 @@
             const titleInput = document.getElementById('habitTitleInput');
             const iconInput = document.getElementById('habitIconInput');
             const triggerInput = document.getElementById('habitTriggerInput');
+            const startInput = document.getElementById('habitStartDateInput');
+            const endInput = document.getElementById('habitEndDateInput');
             const overnightInput = document.getElementById('habitOvernightInput');
             const stepsBuilder = document.getElementById('microStepsBuilder');
+            const versionNotice = document.getElementById('habitVersionNotice');
 
             stepsBuilder.innerHTML = '';
 
             if (habitId) {
-                const habit = appData.habits.find(h => h.id === habitId);
-                if (!habit) return;
+                const rawHabit = appData.habits.find(h => h.id === habitId);
+                if (!rawHabit) return;
+                const habit = getHabitForDate(rawHabit, TODAY_STR);
                 titleEl.textContent = 'Aadat Edit Karein';
-                editIdInput.value = habit.id;
+                editIdInput.value = rawHabit.id;
                 titleInput.value = habit.title;
                 iconInput.value = habit.icon || '🎯';
                 triggerInput.value = habit.trigger || '';
+                startInput.value = rawHabit.startDate || TODAY_STR;
+                endInput.value = rawHabit.endDate || TODAY_STR;
                 overnightInput.checked = Boolean(habit.overnight);
                 habit.steps.forEach(s => addStepInputField(s.text, s.id, s.slot || 'any'));
+
+                document.getElementById('habitVersionEffectiveDate').textContent = formatShortDate(new Date(TODAY_STR + 'T00:00:00'));
+                versionNotice.classList.remove('hidden');
             } else {
+                const defaultEnd = new Date();
+                defaultEnd.setDate(defaultEnd.getDate() + 79);
                 titleEl.textContent = 'Nayi Aadat Jodein';
                 editIdInput.value = '';
                 titleInput.value = '';
                 iconInput.value = '💪';
                 triggerInput.value = '';
+                startInput.value = TODAY_STR;
+                endInput.value = getDateStr(defaultEnd);
                 overnightInput.checked = false;
+                versionNotice.classList.add('hidden');
                 addStepInputField('', '', 'any');
                 addStepInputField('', '', 'any');
             }
 
+            updateHabitTenurePreview();
             modal.classList.remove('hidden');
             lucide.createIcons();
             setTimeout(() => titleInput.focus(), 100);
@@ -3148,22 +3209,37 @@
             const container = document.getElementById('microStepsBuilder');
             const stepCount = container.children.length + 1;
             const row = document.createElement('div');
-            row.className = 'flex items-center gap-1.5 step-input-row';
+            row.className = 'flex items-center gap-1 step-input-row';
             row.dataset.stepId = existingId || ('step_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
 
             row.innerHTML = `
-                <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 text-xs font-bold flex items-center justify-center shrink-0 step-num">${stepCount}</span>
-                <select class="step-slot-select h-10 px-2 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-xs font-semibold text-slatewarm-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-800 text-[10px] font-bold flex items-center justify-center shrink-0 step-num">${stepCount}</span>
+                <div class="flex flex-col shrink-0">
+                    <button type="button" onclick="moveStepInputRow(this, -1)" class="p-0.5 text-slatewarm-400 hover:text-brand-700" title="Up"><i data-lucide="chevron-up" class="w-3 h-3"></i></button>
+                    <button type="button" onclick="moveStepInputRow(this, 1)" class="p-0.5 text-slatewarm-400 hover:text-brand-700" title="Down"><i data-lucide="chevron-down" class="w-3 h-3"></i></button>
+                </div>
+                <select class="step-slot-select h-9 px-1.5 bg-slatewarm-50 border border-slatewarm-200 rounded-lg text-[11px] font-semibold text-slatewarm-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
                     <option value="any" ${slot === 'any' ? 'selected' : ''}>Any</option>
-                    <option value="night" ${slot === 'night' ? 'selected' : ''}>🌙 Night</option>
-                    <option value="morning" ${slot === 'morning' ? 'selected' : ''}>☀️ Morning</option>
+                    <option value="night" ${slot === 'night' ? 'selected' : ''}>🌙</option>
+                    <option value="morning" ${slot === 'morning' ? 'selected' : ''}>☀️</option>
                 </select>
-                <input type="text" value="${escapeHTML(value)}" required placeholder="Chhota kadam (Jaise: Shoes ready rakhna)" class="flex-1 min-w-0 h-10 px-3 bg-slatewarm-50 border border-slatewarm-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
-                <button type="button" onclick="removeStepInputField(this)" class="p-2 rounded-xl hover:bg-red-50 text-slatewarm-400 hover:text-red-500 transition shrink-0" title="Step Hatayein"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <input type="text" value="${escapeHTML(value)}" required placeholder="Chhota kadam..." class="flex-1 min-w-0 h-9 px-2.5 bg-slatewarm-50 border border-slatewarm-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                <button type="button" onclick="removeStepInputField(this)" class="p-1.5 rounded-lg hover:bg-red-50 text-slatewarm-400 hover:text-red-500 transition shrink-0" title="Step Hatayein"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
             `;
             container.appendChild(row);
             renumberStepInputs();
             lucide.createIcons();
+        }
+
+        function moveStepInputRow(btn, delta) {
+            const row = btn.closest('.step-input-row');
+            const container = document.getElementById('microStepsBuilder');
+            if (delta === -1 && row.previousElementSibling) {
+                container.insertBefore(row, row.previousElementSibling);
+            } else if (delta === 1 && row.nextElementSibling) {
+                container.insertBefore(row.nextElementSibling, row);
+            }
+            renumberStepInputs();
         }
 
         function removeStepInputField(btn) {
@@ -3184,6 +3260,8 @@
             const title = document.getElementById('habitTitleInput').value.trim();
             const icon = document.getElementById('habitIconInput').value;
             const trigger = document.getElementById('habitTriggerInput').value.trim();
+            const startDate = document.getElementById('habitStartDateInput').value;
+            const endDate = document.getElementById('habitEndDateInput').value;
             const overnight = document.getElementById('habitOvernightInput').checked;
 
             const stepRows = document.querySelectorAll('#microStepsBuilder .step-input-row');
@@ -3198,10 +3276,37 @@
 
             if (editId) {
                 const idx = appData.habits.findIndex(h => h.id === editId);
-                if (idx > -1) appData.habits[idx] = { ...appData.habits[idx], title, icon, trigger, overnight, steps };
-                showToast('Aadat update ho gayi!', '✨');
+                if (idx > -1) {
+                    const h = appData.habits[idx];
+                    if (!Array.isArray(h.versions) || h.versions.length === 0) {
+                        h.versions = [{
+                            effectiveFrom: '2000-01-01',
+                            title: h.title, icon: h.icon || '🎯', trigger: h.trigger || '',
+                            overnight: Boolean(h.overnight), steps: JSON.parse(JSON.stringify(h.steps || []))
+                        }];
+                    }
+                    const newVersionObj = {
+                        effectiveFrom: TODAY_STR,
+                        title, icon, trigger, overnight, steps: JSON.parse(JSON.stringify(steps))
+                    };
+                    const existingTodayIdx = h.versions.findIndex(v => v.effectiveFrom === TODAY_STR);
+                    if (existingTodayIdx > -1) h.versions[existingTodayIdx] = newVersionObj;
+                    else h.versions.push(newVersionObj);
+
+                    h.title = title; h.icon = icon; h.trigger = trigger;
+                    h.startDate = startDate; h.endDate = endDate;
+                    h.overnight = overnight; h.steps = steps;
+                }
+                showToast('Aadat updated! Purani dates ka record intact hai 📌', '✨');
             } else {
-                appData.habits.push({ id: 'habit_' + Date.now(), title, icon, trigger, overnight, steps });
+                appData.habits.push({
+                    id: 'habit_' + Date.now(),
+                    title, icon, trigger, startDate, endDate, overnight, steps,
+                    versions: [{
+                        effectiveFrom: '2000-01-01',
+                        title, icon, trigger, overnight, steps: JSON.parse(JSON.stringify(steps))
+                    }]
+                });
                 showToast('Nayi habit chain jud gayi!', '🎉');
             }
 
